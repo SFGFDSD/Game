@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<title>拾骸者 · REVENANT SHELL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#06080b;--bone:#e9e2d2;--dim:#8d8a80;--ember:#ff7b2e;--teal:#5ee6d2;--acid:#b8e25c;--ice:#93d4ff;--line:rgba(233,226,210,.16);--ui:1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font-family:'Chakra Petch','ZCOOL QingKe HuangYou','PingFang SC','Microsoft YaHei',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+svg{display:block}
+.zh{font-family:'ZCOOL QingKe HuangYou','Chakra Petch',sans-serif;font-weight:400;letter-spacing:.08em}
+#hud{position:fixed;inset:0;pointer-events:none;zoom:var(--ui)}
+#hud button{pointer-events:auto}
+.tl{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));width:min(44vw,240px)}
+.tr{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:min(44vw,240px);text-align:right}
+.lab{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);letter-spacing:.12em;margin-top:5px}
+.lab b{color:var(--bone);font-weight:600}
+.bar{height:7px;background:rgba(0,0,0,.55);border:1px solid var(--line);clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%);margin-top:2px}
+.bar i{display:block;height:100%;width:100%;transition:width .15s}
+#hpB{background:linear-gradient(90deg,#b7371f,var(--ember))}
+#arB{background:linear-gradient(90deg,#2d7d76,var(--teal))}
+#ctB{background:linear-gradient(90deg,#6c8a2c,var(--acid));margin-left:auto}
+.res{display:flex;gap:10px;margin-top:7px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.res span{display:flex;align-items:center;gap:4px}
+#node{font-size:19px;line-height:1.1;text-shadow:0 2px 8px #000}
+#banner{position:absolute;left:0;right:0;top:23%;text-align:center;opacity:0;transition:opacity .35s,transform .35s;transform:translateY(8px);text-shadow:0 0 18px #000,0 2px 3px #000}
+#banner.on{opacity:1;transform:none}
+#banner h2{font-size:clamp(24px,7vw,44px);color:var(--c,var(--ember))}
+#banner p{font-size:13px;color:var(--bone);letter-spacing:.14em;padding:0 16px}
+#story{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(92vw,520px);font-size:13px;line-height:1.55;background:linear-gradient(90deg,transparent,rgba(4,8,10,.82) 12%,rgba(4,8,10,.82) 88%,transparent);padding:8px 28px;text-align:center;opacity:0;transition:opacity .5s}
+#story.on{opacity:1}
+#story em{font-style:normal;color:var(--teal);margin-right:8px}
+.dock{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
+.row{display:flex;gap:7px;justify-content:center;align-items:flex-end}
+.btn{background:linear-gradient(160deg,rgba(30,34,38,.82),rgba(8,10,13,.82));border:1px solid var(--line);color:var(--bone);font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.btn:active{transform:scale(.95)}
+.menu .btn{width:54px;height:46px;font-size:10px}
+.btn.act{border-color:var(--teal);color:var(--teal);background:rgba(20,70,66,.6)}
+.skill{width:72px;height:60px;font-size:11px;position:relative;overflow:hidden;border-color:rgba(255,123,46,.55)!important}
+.skill .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);height:0}
+.skill svg,.skill span{position:relative;z-index:1}
+#fps{position:absolute;left:12px;top:45%;font-size:10px;color:var(--dim);white-space:pre}
+#boss{position:absolute;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top));width:min(80vw,420px);text-align:center;display:none}
+#bossB{background:linear-gradient(90deg,#7a1020,#ff4a3a)}
+.modal{position:fixed;inset:0;background:rgba(3,5,7,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:none;flex-direction:column;z-index:5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.modal.on{display:flex}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mh h3{font-size:24px;color:var(--ember)}
+.x{width:40px;height:36px}
+.tabs{display:flex;gap:6px;padding:8px 14px;overflow-x:auto;flex:none}
+.tabs .btn{padding:0 14px;height:32px;font-size:13px;flex:none}
+#mbody{flex:1;overflow-y:auto;touch-action:pan-y;padding:6px 14px 30px;width:100%;max-width:760px;margin:0 auto}
+.card{border:1px solid var(--line);background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.01));padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.card .i{flex:1;min-width:0}
+.card h4{font-size:17px}
+.card p{font-size:11px;color:var(--dim);line-height:1.5}
+.card .btn{min-width:92px;min-height:44px;font-size:11px;padding:4px 8px;flex:none}
+.card .btn:disabled{opacity:.38}
+.set{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.set label{flex:1}
+.set input[type=range]{width:42%;accent-color:var(--ember);touch-action:none}
+.set output{width:42px;text-align:right;color:var(--teal);font-size:12px}
+.set select,.set .btn,textarea{background:#11151a;color:var(--bone);border:1px solid var(--line);padding:6px 12px;font-family:inherit;font-size:13px}
+.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
+textarea{width:100%;height:80px;margin-top:8px;user-select:text;-webkit-user-select:text}
+#codex{position:fixed;inset:0;display:none;z-index:6;pointer-events:none}
+#codex.on{display:block}
+#codex button{pointer-events:auto}
+#cxHead{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));right:70px;text-shadow:0 2px 6px #000}
+#cxHead h3{font-size:28px;color:var(--ember)}
+#cxHead p{font-size:12px;line-height:1.6;max-width:440px}
+#cxClose{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top))}
+#cxBottom{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#cxList{display:flex;gap:6px;overflow-x:auto;padding:0 12px;pointer-events:auto;touch-action:pan-x}
+#cxList .btn{flex:none;min-width:80px;height:42px;font-size:13px;padding:0 10px}
+#cxTools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#cxTools .btn{height:36px;padding:0 14px;font-size:12px}
+#title{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px calc(8vh + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(3,4,6,.92),rgba(3,4,6,.25) 45%,transparent 70%,rgba(3,4,6,.55));text-align:center;transition:opacity .9s}
+#title h1{font-size:clamp(58px,19vw,138px);line-height:.95;background:linear-gradient(180deg,#fff6e2,#c9a77e 55%,#6c4a38);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(0,0,0,.9))}
+#title h5{letter-spacing:.62em;font-size:12px;color:var(--ember);margin:8px 0 18px;padding-left:.62em}
+#title p{font-size:13px;color:#c5c0b4;max-width:430px;line-height:1.8;margin-bottom:22px}
+#go{height:54px;width:230px;font-size:20px;border-color:var(--ember);color:#ffd7ba}
+#go:disabled{opacity:.4}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff;z-index:4}
+#err{position:fixed;left:8px;right:8px;top:8px;z-index:20;background:#300c;color:#fbb;font:12px monospace;padding:8px;display:none;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="tl">
+    <div class="lab"><span>核心</span><b id="hpT"></b></div><div class="bar"><i id="hpB"></i></div>
+    <div class="lab"><span>甲壳层</span><b id="arT"></b></div><div class="bar"><i id="arB"></i></div>
+    <div class="res" id="res"></div>
+  </div>
+  <div class="tr">
+    <div id="node" class="zh"></div>
+    <div class="lab"><span id="thr"></span><b id="ctT"></b></div><div class="bar"><i id="ctB"></i></div>
+    <div class="lab"><span>击毁</span><b id="killT"></b></div>
+  </div>
+  <div id="boss"><div class="zh" id="bossN"></div><div class="bar"><i id="bossB"></i></div></div>
+  <div id="banner"><h2 class="zh" id="bnT"></h2><p id="bnS"></p></div>
+  <div id="story"></div>
+  <div id="fps"></div>
+  <div class="dock">
+    <div class="row" id="skills"></div>
+    <div class="row menu" id="menu"></div>
+  </div>
+</div>
+<div id="flash"></div>
+<div class="modal" id="modal">
+  <div class="mh"><h3 class="zh" id="mtitle"></h3><button class="btn x" id="mclose"></button></div>
+  <div class="tabs" id="mtabs"></div>
+  <div id="mbody"></div>
+</div>
+<div id="codex">
+  <div id="cxHead"></div>
+  <button class="btn x" id="cxClose"></button>
+  <div id="cxBottom"><div id="cxTools"></div><div id="cxList"></div></div>
+</div>
+<div id="title">
+  <h1 class="zh">拾骸者</h1>
+  <h5>REVENANT SHELL</h5>
+  <p>你是一台有自我意识的古老机器。三个文明在诸星之间厮杀。<br>击碎他们的铠甲，吞下它们，穿在自己身上。<br>你不会死亡，只会重构。</p>
+  <button class="btn zh" id="go" disabled>正在铸造星系…</button>
+</div>
+<div id="err"></div>
+<script>
+window.__err=function(m){var e=document.getElementById('err');e.style.display='block';e.textContent+=m+'\n'};
+window.addEventListener('error',function(e){window.__err((e.message||'资源加载失败')+(e.lineno?' @'+e.lineno:''))});
+setTimeout(function(){if(!window.__booted)window.__err('引擎未能启动：请检查网络（需要从 cdn.jsdelivr.net 加载 Three.js），并使用新版 Chrome / Safari / Edge 打开。')},15000);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+
+/* ================= 基础工具 ================= */
+const $=id=>document.getElementById(id);
+const PI=Math.PI,TAU=PI*2;
+const rand=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const irand=(a,b)=>Math.floor(rand(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const UP=V(0,1,0);
+function seeded(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+/* ================= 设置与存档 ================= */
+const isMobile=matchMedia('(pointer:coarse)').matches;
+const DEF={quality:isMobile?'中':'高',renderScale:isMobile?0.8:1,msaa:!isMobile,shadows:!isMobile,bloom:0.75,bloomR:0.55,bloomT:0.95,exposure:1.05,grain:0.35,vignette:0.6,aberr:0.35,particles:isMobile?0.7:1,debrisMax:isMobile?700:1400,debrisLife:5,planetRes:isMobile?'1024':'2048',clouds:true,autoQuality:true,fpsCap:'无限',
+pace:1,density:1,swarmCap:isMobile?320:550,enemyHp:1,enemyDmg:1,playerDmg:1,growth:1,tide:45,war:true,alliance:true,
+sens:1.3,autoPilot:false,autoAim:true,autoSkill:false,autoForge:false,autoTravel:false,priority:'最近',
+camDist:1,camTilt:58,shake:1,reduceFlash:false,uiScale:1,sfx:0.5,music:0.35,vibrate:true,story:true,showFps:false};
+const PRESET={'低':{renderScale:0.65,msaa:false,shadows:false,particles:0.45,debrisMax:350,planetRes:'1024',clouds:false,swarmCap:200,bloom:0.6},
+'中':{renderScale:0.8,msaa:false,shadows:false,particles:0.75,debrisMax:700,planetRes:'1024',clouds:true,swarmCap:320,bloom:0.75},
+'高':{renderScale:1,msaa:true,shadows:true,particles:1,debrisMax:1400,planetRes:'2048',clouds:true,swarmCap:550,bloom:0.75},
+'极致':{renderScale:1.5,msaa:true,shadows:true,particles:1.6,debrisMax:2400,planetRes:'2048',clouds:true,swarmCap:850,bloom:0.85}};
+const freshSave=()=>({res:{m:120,c:80,x:60},w:{gun:1,missile:1,lance:0,arc:0,blade:0,flak:0,sing:0},fu:{},h:{core:0,plate:0,layer:0,magnet:0,regen:0,graft:0},node:'ash',nodes:{},kills:0,deaths:0,codex:{player:1},seen:{},set:{}});
+const SAVE_KEY='revenant_shell_v1';
+let S=freshSave();
+function merge(d){const f=freshSave();for(const k in f)if(d[k]!==undefined)f[k]=(typeof f[k]==='object')?Object.assign(f[k],d[k]):d[k];return f}
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=merge(JSON.parse(raw))}catch(e){}
+const CFG=Object.assign({},DEF,S.set);
+let noSave=false;
+function save(){if(noSave)return;S.set=CFG;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+
+/* ================= SVG 图标 ================= */
+const P_={map:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8.5 15l5.5-5M17 11v7M14 18h6"/>',
+forge:'<path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 7v10M7 12h10"/>',
+book:'<path d="M3 5c3-2 6-1 9 1 3-2 6-3 9-1v14c-3-2-6-1-9 1-3-2-6-3-9-1zM12 6v14"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M5 19l2.8-2.8M16.2 7.8L19 5"/>',
+pilot:'<path d="M12 3l6 17-6-4-6 4z"/><path d="M2 9c1-4 4-6 6-7M22 9c-1-4-4-6-6-7"/>',
+target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/>',
+missile:'<path d="M12 2c3 3 3 8 2 12h-4C9 10 9 5 12 2zM10 14l-3 4M14 14l3 4M12 16v6"/><path d="M4 6l2 8M20 6l-2 8"/>',
+vortex:'<path d="M12 12c2 0 2 3 0 3-3 0-4-3-3-5 2-4 9-3 9 2 0 6-8 9-12 5C1 12 5 3 13 3c4 0 7 2 8 5"/>',
+burst:'<path d="M12 1l2 7 6-4-4 6 7 2-7 2 4 6-6-4-2 7-2-7-6 4 4-6-7-2 7-2-4-6 6 4z"/>',
+close:'<path d="M5 5l14 14M19 5L5 19"/>',
+metal:'<path d="M5 6h14l3 6-3 6H5l-3-6z"/><circle cx="12" cy="12" r="2"/>',
+chitin:'<path d="M12 3c7 3 9 10 5 18-2-4-8-4-10 0C3 13 5 6 12 3zM12 3v14"/>',
+crystal:'<path d="M12 2l6 7-6 13L6 9zM6 9h12M12 2v20"/>'};
+const icon=(n,s=20,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P_[n]}</svg>`;
+
+/* ================= 合成音效 ================= */
+let AC=null,sfxG,musG,noiseBuf;const sndT={};
+function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);
+sfxG=AC.createGain();musG=AC.createGain();sfxG.connect(comp);musG.connect(comp);
+noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+0.04*w)/1.04;d[i]=l*2.4+w*0.35}
+[41.2,61.7,82.6,123.5].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter(),lfo=AC.createOscillator(),lg=AC.createGain();o.type=i<2?'sawtooth':'triangle';o.frequency.value=f;o.detune.value=rand(-9,9);lp.type='lowpass';lp.frequency.value=210;g.gain.value=0.05;lfo.frequency.value=0.04+i*0.027;lg.gain.value=0.04;lfo.connect(lg);lg.connect(g.gain);o.connect(lp);lp.connect(g);g.connect(musG);o.start();lfo.start()});
+setInterval(()=>{if(!AC||AC.state!=='running'||document.hidden)return;tone(55,30,0.28,0.3,'sine',musG);if(Math.random()<0.3)tone(pick([329,392,440,494]),null,1.6,0.025,'triangle',musG)},960);
+applyVol()}catch(e){}}
+function applyVol(){if(!AC)return;sfxG.gain.value=CFG.sfx;musG.gain.value=CFG.music}
+function tone(f,f2,dur,vol,type='sine',out=sfxG){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur)}
+function noise(dur,f1,f2,vol,type='lowpass'){const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(fl);fl.connect(g);g.connect(sfxG);s.start(t,rand(1));s.stop(t+dur)}
+function snd(k,size=1){if(!AC||CFG.sfx<=0)return;const t=performance.now(),gap={boom:55,gun:90,hit:60,missile:120,pick:70,arc:130,lance:200,crack:50}[k]||0;if(t-(sndT[k]||0)<gap)return;sndT[k]=t;
+if(k==='boom'){noise(0.4+size*0.25,1400,50,Math.min(0.9,0.22+size*0.13));tone(90,28,0.25+size*0.2,Math.min(0.7,0.15*size))}
+else if(k==='gun')tone(210,70,0.06,0.06,'square');
+else if(k==='missile')noise(0.35,500,3200,0.09,'bandpass');
+else if(k==='crack'){noise(0.09,5000,900,0.16,'highpass');tone(rand(600,900),200,0.07,0.05,'triangle')}
+else if(k==='pick')tone(rand(760,900),1400,0.08,0.05,'sine');
+else if(k==='arc')noise(0.14,6000,1500,0.12,'bandpass');
+else if(k==='lance'){tone(900,120,0.35,0.1,'sawtooth');noise(0.3,3000,200,0.1)}
+else if(k==='warp'){tone(60,700,0.5,0.14,'sawtooth');noise(0.7,200,4000,0.15,'bandpass')}
+else if(k==='alarm'){tone(220,218,0.5,0.14,'square');setTimeout(()=>tone(165,163,0.6,0.14,'square'),420)}
+else if(k==='up'){tone(330,660,0.2,0.14,'triangle');setTimeout(()=>tone(495,990,0.3,0.12,'triangle'),90)}}
+function buzz(ms){if(CFG.vibrate&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+
+/* ================= 渲染器与后期 ================= */
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,1,12000);
+const sun=new THREE.DirectionalLight(0xfff0dc,3.4);sun.position.set(-45,70,20);scene.add(sun,sun.target);
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-55,right:55,top:65,bottom:-65,near:10,far:200});sun.shadow.bias=-0.0008;sun.shadow.normalBias=0.04;
+const rim=new THREE.DirectionalLight(0x78b4ff,1.6);rim.position.set(35,8,-60);scene.add(rim);
+const hemi=new THREE.HemisphereLight(0x8aa4c8,0x241a14,0.55);scene.add(hemi);
+const flashLights=[];for(let i=0;i<3;i++){const l=new THREE.PointLight(0xff8a3a,0,60,1.6);l.position.set(0,-999,0);scene.add(l);flashLights.push(l)}
+let flIdx=0;function lightFlash(x,y,z,col,pow){const l=flashLights[flIdx++%3];l.position.set(x,y+4,z);l.color.set(col);l.intensity=Math.min(pow,1400)*(CFG.reduceFlash?0.3:1)}
+
+const GradeShader={uniforms:{tDiffuse:{value:null},uT:{value:0},uG:{value:0.3},uV:{value:0.6},uA:{value:0.3},uHeat:{value:0},uHurt:{value:0},uWarp:{value:0}},
+vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uG,uV,uA,uHeat,uHurt,uWarp;varying vec2 v;
+void main(){vec2 c=v-.5;float r=dot(c,c);vec2 u=v;
+u+=uHeat*.006*vec2(sin(v.y*60.+uT*23.),cos(v.x*50.+uT*19.));
+u=.5+(u-.5)*(1.-uWarp*r*.5);
+vec2 o=c*r*(uA*.022+uWarp*.08+uHurt*.03);
+vec3 col=vec3(texture2D(tDiffuse,u-o).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u+o).b);
+float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*mix(vec3(.9,.98,1.08),vec3(1.07,1.,.92),smoothstep(.15,.8,l)),.6);
+col=mix(vec3(l),col,1.08);
+col*=1.-uV*smoothstep(.12,.62,r);
+col+=vec3(1.,.38,.08)*uHeat*smoothstep(.05,.5,r)*.9;
+col+=vec3(.7,.05,.02)*uHurt*smoothstep(.1,.5,r);
+col+=(fract(sin(dot(v*vec2(812.,517.)+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*uG*.09;
+gl_FragColor=vec4(col,1.);}`};
+let composer,renderPass,bloomPass,gradePass;
+let dynScale=1;
+function makeComposer(){if(composer)composer.dispose();
+const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:CFG.msaa?4:0});
+composer=new EffectComposer(renderer,rt);
+renderPass=new RenderPass(scene,camera);composer.addPass(renderPass);
+bloomPass=new UnrealBloomPass(new THREE.Vector2(256,256),CFG.bloom,CFG.bloomR,CFG.bloomT);composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+gradePass=new ShaderPass(GradeShader);composer.addPass(gradePass);resize()}
+
+/* ================= 程序化纹理 ================= */
+function canvasTex(size,draw,rep=1){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');draw(g,size);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return t}
+const metalTex=canvasTex(512,(g,s)=>{g.fillStyle='#b4b4b4';g.fillRect(0,0,s,s);
+for(let i=0;i<9000;i++){const v=irand(140,215);g.fillStyle=`rgba(${v},${v},${v},.22)`;g.fillRect(rand(s),rand(s),rand(1,5),rand(1,5))}
+for(let i=0;i<60;i++){const x=irand(0,15)*32,y=irand(0,15)*32,w=irand(1,5)*32,h=irand(1,4)*32;g.strokeStyle='#464646';g.lineWidth=3;g.strokeRect(x,y,w,h);g.strokeStyle='#dedede';g.lineWidth=1;g.strokeRect(x+3,y+3,w-6,h-6);
+g.fillStyle='#e8e8e8';for(const[a,b]of[[8,8],[w-8,8],[8,h-8],[w-8,h-8]]){g.beginPath();g.arc(x+a,y+b,2.6,0,TAU);g.fill()}}
+for(let i=0;i<260;i++){g.strokeStyle=`rgba(${pick([60,240])},${pick([60,240])},90,.28)`;g.lineWidth=rand(.4,1.4);const x=rand(s),y=rand(s);g.beginPath();g.moveTo(x,y);g.lineTo(x+rand(-30,30),y+rand(-8,8));g.stroke()}},0.5);
+const chitinTex=canvasTex(512,(g,s)=>{g.fillStyle='#808080';g.fillRect(0,0,s,s);
+for(let i=0;i<800;i++){const x=rand(s),y=rand(s),r=rand(5,30);const gr=g.createRadialGradient(x,y,0,x,y,r);const up=Math.random()<.65;gr.addColorStop(0,up?'rgba(230,230,230,.6)':'rgba(30,30,30,.7)');gr.addColorStop(.8,up?'rgba(120,120,120,.15)':'rgba(80,80,80,.1)');gr.addColorStop(1,'rgba(20,20,20,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+g.strokeStyle='rgba(25,25,25,.45)';for(let i=0;i<70;i++){g.lineWidth=rand(1,3);let x=rand(s),y=rand(s);g.beginPath();g.moveTo(x,y);for(let j=0;j<5;j++){x+=rand(-24,24);y+=rand(8,30);g.lineTo(x,y)}g.stroke()}},0.7);
+
+/* ================= 零件几何体 ================= */
+function boxUV(geo,sc=0.5){const g=geo.index?geo.toNonIndexed():geo;g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2);
+for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));let u,v;if(ay>=ax&&ay>=az){u=p.getX(i);v=p.getZ(i)}else if(ax>=az){u=p.getZ(i);v=p.getY(i)}else{u=p.getX(i);v=p.getY(i)}uv[i*2]=u*sc+.5;uv[i*2+1]=v*sc+.5}
+g.setAttribute('uv',new THREE.BufferAttribute(uv,2));return g}
+function slab(pts,th,bev=0.07){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));sh.closePath();
+const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:1,steps:1});g.translate(0,0,-th/2);g.rotateX(PI/2);return boxUV(g)}
+const ngon=(n,r=1,off=0)=>Array.from({length:n},(_,i)=>[Math.cos(off+i/n*TAU)*r,Math.sin(off+i/n*TAU)*r]);
+function deform(geo,fn,flat=false){let g=geo.index?geo.toNonIndexed():geo;const p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);fn(v);p.setXYZ(i,v.x,v.y,v.z)}g=boxUV(g);
+if(!flat){const map=new Map(),n=g.attributes.normal;const key=i=>`${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
+for(let i=0;i<p.count;i++){const k=key(i);let a=map.get(k);if(!a)map.set(k,a=V());a.x+=n.getX(i);a.y+=n.getY(i);a.z+=n.getZ(i)}
+for(let i=0;i<p.count;i++){const a=map.get(key(i));const l=a.length()||1;n.setXYZ(i,a.x/l,a.y/l,a.z/l)}}return g}
+const wob=v=>Math.sin(v.x*7.1+v.z*3.3)*Math.sin(v.y*5.7+v.z*8.9)*Math.sin(v.x*4.3-v.y*6.1);
+function shardGeo(seed){const r=seeded(seed),n=6,ring=[],ring2=[],pos=[];
+for(let i=0;i<n;i++){const a=i/n*TAU,k=.75+r()*.45;ring.push(V(Math.cos(a)*.5*k,Math.sin(a)*.5*k,.35+r()*.2));ring2.push(V(Math.cos(a)*.42*k,Math.sin(a)*.42*k,-.45-r()*.15))}
+const top=V((r()-.5)*.2,(r()-.5)*.2,1.25),bot=V(0,0,-.85);const tri=(a,b,c)=>{for(const v of[a,b,c])pos.push(v.x,v.y,v.z)};
+for(let i=0;i<n;i++){const j=(i+1)%n;tri(ring[i],ring[j],top);tri(ring2[j],ring2[i],bot);tri(ring2[i],ring2[j],ring[j]);tri(ring2[i],ring[j],ring[i])}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));return boxUV(g)}
+const GEO={
+hex:slab(ngon(6,1),0.34),
+penta:slab(ngon(5,1),0.34),
+rect:slab([[-1,-.55],[-.75,-.75],[.75,-.75],[1,-.55],[1,.55],[.75,.75],[-.75,.75],[-1,.55]],0.32),
+block:slab([[-.8,-1],[.8,-1],[1,-.8],[1,.8],[.8,1],[-.8,1],[-1,.8],[-1,-.8]],1.6,0.12),
+wing:slab([[0,.35],[2.2,-.75],[2.35,-1.15],[1.3,-.85],[0,-.55]],0.12,0.04),
+prow:slab([[-.45,-1],[.45,-1],[.3,.5],[0,1.4],[-.3,.5]],0.45),
+tube:boxUV(new THREE.CylinderGeometry(.5,.62,2,10).rotateX(PI/2)),
+mbody:deform(new THREE.OctahedronGeometry(1,1),v=>{v.x*=.7;v.y*=.5;v.z*=1.35},true),
+scute:deform(new THREE.IcosahedronGeometry(1,3),v=>{const t=(v.z+1)/2,w=Math.sin(Math.min(1,t*.85+.12)*PI);const x=v.x*(.35+w*.85),y=v.y*.24-v.x*v.x*.42+(v.y>0?Math.max(0,1-Math.abs(v.x)*5)*.12:0)+wob(v)*.09-Math.abs(Math.sin(v.z*9))*.05;v.set(x,y,v.z*1.25-(t<.1?.2:0))}),
+horn:deform(new THREE.ConeGeometry(.32,2.4,9,8).rotateX(PI/2),v=>{const t=(v.z+1.2)/2.4;v.y+=t*t*.75;v.x+=wob(v)*.06}),
+flesh:deform(new THREE.IcosahedronGeometry(1,3),v=>{const k=1+wob(v)*.22+Math.sin(v.z*11)*.045;v.set(v.x*.72*k,v.y*.6*k,v.z*1.2*k)}),
+sac:deform(new THREE.IcosahedronGeometry(1,2),v=>v.multiplyScalar(1+wob(v)*.18)),
+mwing:(()=>{const s=new THREE.Shape();s.moveTo(0,0);s.quadraticCurveTo(1,.9,2.8,.15);s.quadraticCurveTo(2.2,-.8,.9,-.55);s.quadraticCurveTo(.3,-.35,0,0);const g=new THREE.ShapeGeometry(s,8);g.rotateX(PI/2);return g})(),
+leg:deform(new THREE.CylinderGeometry(.04,.16,2,6,6).rotateZ(-PI/2).translate(1,0,0),v=>{v.y+=Math.sin(v.x/2*PI)*.55-v.x*.18}),
+shard:shardGeo(7),shard2:shardGeo(99),
+gem:boxUV(new THREE.IcosahedronGeometry(1,0)),
+dodeca:boxUV(new THREE.DodecahedronGeometry(1,0)),
+rock:deform(new THREE.IcosahedronGeometry(1,2),v=>v.multiplyScalar(1+wob(v)*.45+Math.sin(v.x*3+v.y*4)*.14),true),
+orb:new THREE.IcosahedronGeometry(1,2),
+ball:boxUV(new THREE.IcosahedronGeometry(1,3)),
+ring:new THREE.TorusGeometry(1,.09,6,32).rotateX(PI/2),
+spine:slab([[-.16,-1],[.16,-1],[.3,.2],[0,1.3],[-.3,.2]],0.2,0.05),
+claw:deform(new THREE.BoxGeometry(.5,.4,2,3,2,10),v=>{const t=(v.z+1);v.x*=1-t*.42;v.y*=1-t*.4;v.x-=t*t*.2;v.y+=Math.sin(t*PI/2)*.14},true)
+};
+
+/* ================= 材质与实例池 ================= */
+function glowing(mat,k){mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+#ifdef USE_COLOR
+totalEmissiveRadiance+=vColor.rgb*${k.toFixed(3)};
+#else
+totalEmissiveRadiance+=diffuse*${k.toFixed(3)};
+#endif`)};mat.customProgramCacheKey=()=>'glow'+k;return mat}
+const MAT={
+metal:new THREE.MeshStandardMaterial({metalness:.82,roughness:.55,roughnessMap:metalTex,bumpMap:metalTex,bumpScale:1.2,map:metalTex,envMapIntensity:1.25}),
+alloy:new THREE.MeshPhysicalMaterial({metalness:.9,roughness:.44,roughnessMap:metalTex,bumpMap:metalTex,bumpScale:.9,clearcoat:.35,clearcoatRoughness:.3,envMapIntensity:1.4}),
+chitin:new THREE.MeshPhysicalMaterial({metalness:.3,roughness:.36,bumpMap:chitinTex,bumpScale:2.4,map:chitinTex,clearcoat:.8,clearcoatRoughness:.22,iridescence:.55,iridescenceIOR:1.5,envMapIntensity:1.3}),
+flesh:glowing(new THREE.MeshStandardMaterial({metalness:.05,roughness:.5,bumpMap:chitinTex,bumpScale:3,map:chitinTex}),.04),
+membrane:new THREE.MeshStandardMaterial({metalness:.3,roughness:.3,transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false}),
+crystal:glowing(new THREE.MeshPhysicalMaterial({metalness:.35,roughness:.07,clearcoat:1,iridescence:.9,iridescenceIOR:1.8,flatShading:true,envMapIntensity:2.2,transparent:true,opacity:.9}),.13),
+rock:new THREE.MeshStandardMaterial({metalness:.1,roughness:.92,bumpMap:chitinTex,bumpScale:3,map:chitinTex,flatShading:true}),
+glow:new THREE.MeshBasicMaterial({color:0xffffff})};
+
+const POOLS={},poolList=[];
+class Pool{constructor(geo,mat,max){const m=this.mesh=new THREE.InstancedMesh(geo,mat,max);m.frustumCulled=false;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(max*3),3);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+const solid=mat!==MAT.glow&&mat!==MAT.membrane;m.castShadow=m.receiveShadow=solid;this.n=0;this.max=max;m.count=0;scene.add(m);poolList.push(this)}
+add(mx,r,g,b){const n=this.n;if(n>=this.max)return;mx.toArray(this.mesh.instanceMatrix.array,n*16);const c=this.mesh.instanceColor.array;c[n*3]=r;c[n*3+1]=g;c[n*3+2]=b;this.n++}
+end(){const m=this.mesh;m.count=this.n;for(const[a,s]of[[m.instanceMatrix,16],[m.instanceColor,3]]){a.clearUpdateRanges();a.addUpdateRange(0,Math.max(1,this.n)*s);a.needsUpdate=true}}}
+/* 零件键 = 几何:材质 */
+function pool(key){let p=POOLS[key];if(!p){const[g,m]=key.split(':');const max=m==='glow'?7000:(g==='hex'||g==='scute'||g==='rect'||g.startsWith('shard'))?4500:2200;p=POOLS[key]=new Pool(GEO[g],MAT[m],max)}return p}
+
+/* ================= 宇宙天空与环境反射 ================= */
+const NOISE=`
+float hs(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+float ridge(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){float n=1.-abs(vn(p)*2.-1.);s+=a*n*n;p=p*2.1+vec3(3.3,1.1,7.7);a*=.5;}return s;}
+vec3 voro(vec3 x){vec3 i=floor(x),f=fract(x);float a=9.,b=9.,id=0.;for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int w=-1;w<=1;w++){vec3 g=vec3(w,y,z);vec3 o=vec3(hs(i+g),hs(i+g+19.1),hs(i+g+47.3));float d=length(g+o-f);if(d<a){b=a;a=d;id=hs(i+g+5.5);}else if(d<b)b=d;}return vec3(a,b-a,id);}
+`;
+const skyCube=new THREE.WebGLCubeRenderTarget(isMobile?768:1024,{type:THREE.HalfFloatType,generateMipmaps:false});
+function bakeSky(){const sc=new THREE.Scene();
+const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:NOISE+`varying vec3 d;
+vec3 stars(vec3 n,float sc,float th){vec3 p=n*sc;vec3 i=floor(p),f=fract(p)-.5;float h=hs(i);if(h<th)return vec3(0.);vec3 o=(vec3(hs(i+3.),hs(i+7.),hs(i+11.))-.5)*.6;float l=length(f-o);float b=smoothstep(.16,0.,l)*pow((h-th)/(1.-th),3.)*3.5;return b*mix(vec3(1.,.75,.55),vec3(.65,.8,1.),hs(i+23.));}
+void main(){vec3 n=normalize(d);vec3 col=vec3(.0025,.0035,.007);
+vec3 w=vec3(fbm(n*2.3),fbm(n*2.3+5.),fbm(n*2.3+11.));
+float band=exp(-pow(dot(n,normalize(vec3(.3,.55,.78)))*3.2,2.));
+float neb=smoothstep(.42,.92,fbm(n*2.+w*2.2));float dust=smoothstep(.45,.75,fbm(n*5.+w*1.5+20.));
+col+=vec3(.05,.085,.12)*neb*neb*.9+vec3(.13,.045,.02)*pow(smoothstep(.5,.95,fbm(n*3.1+w*3.+40.)),2.);
+col+=vec3(.11,.095,.085)*band*(.35+fbm(n*9.+w*3.)*.9);
+col*=1.-dust*band*.8;
+col+=stars(n,90.,.93)+stars(n,210.,.9)*.6+stars(n,430.,.86)*.3*(1.+band*2.);
+gl_FragColor=vec4(col,1.);}`});
+sc.add(new THREE.Mesh(new THREE.SphereGeometry(50,48,32),m));
+const cc=new THREE.CubeCamera(1,200,skyCube);cc.update(renderer,sc);m.dispose()}
+function makeEnv(){const es=new THREE.Scene();
+es.add(new THREE.Mesh(new THREE.SphereGeometry(60,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:NOISE+`varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(vec3(.11,.075,.055),vec3(.05,.08,.13),smoothstep(-.5,.6,n.y));c+=vec3(.16,.3,.5)*smoothstep(-.2,-.8,n.y)*.8;c+=fbm(n*3.)*.09;
+c+=vec3(9.,7.6,5.8)*pow(max(dot(n,normalize(vec3(-.55,.75,.25))),0.),90.);c+=vec3(.8,1.3,2.4)*pow(max(dot(n,normalize(vec3(.5,.15,-.85))),0.),18.);c+=vec3(1.6,.6,.2)*pow(max(dot(n,normalize(vec3(.8,-.1,.55))),0.),30.);gl_FragColor=vec4(c,1.);}`})));
+const bar=(x,y,z,sx,sz,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.5,sz),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i*1.1)}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+bar(20,30,10,2,30,3);bar(-10,35,-25,26,2,2);bar(-30,10,20,3,18,1.4);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,0.02).texture;pm.dispose()}
+
+/* ================= 行星：GPU 烘焙 ================= */
+const PLANETS={terra:{t:0,atm:[.28,.55,1.],emi:[1.,.66,.3],fog:[.36,.5,.68],cloud:1,cname:'赫墨尔'},
+forge:{t:1,atm:[1.,.5,.2],emi:[1.,.5,.12],fog:[.26,.17,.12],cloud:.55,cname:'铸律星'},
+hive:{t:2,atm:[.75,.25,.55],emi:[.55,1.,.25],fog:[.2,.085,.14],cloud:.7,cname:'蚀巢星'},
+crystal:{t:3,atm:[.35,.95,1.],emi:[.25,.9,1.],fog:[.3,.46,.58],cloud:.45,cname:'棱晶星'},
+gas:{t:4,atm:[.9,.7,.45],emi:[0,0,0],fog:[.3,.22,.16],cloud:0,cname:'碎星带'}};
+const SEEDS={};for(const k in PLANETS)SEEDS[k]=rand(1,90);
+const quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const bakeMat=new THREE.ShaderMaterial({uniforms:{uType:{value:0},uSeed:{value:1},uPass:{value:0}},vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+fragmentShader:NOISE+`uniform float uSeed;uniform int uType,uPass;varying vec2 v;
+void main(){float lon=v.x*6.2831853,lat=(v.y-.5)*3.14159265;vec3 d=vec3(cos(lat)*cos(lon),sin(lat),cos(lat)*sin(lon));vec3 p=d*2.+uSeed;
+vec3 w=vec3(fbm(p*1.3),fbm(p*1.3+4.),fbm(p*1.3+9.));
+vec3 col=vec3(0.);float spec=0.,h=0.,em=0.,cl=0.;
+if(uType==0){h=fbm(p*.9+w*1.7)*.8+ridge(p*2.4+w)*.3*smoothstep(.4,.6,fbm(p*.9+w*1.7));float sea=.53;float m=fbm(p*2.+31.);
+ if(h<sea){float k=smoothstep(sea-.14,sea,h);col=mix(vec3(.012,.05,.13),vec3(.04,.2,.27),k*k);spec=1.;}
+ else{float e=(h-sea)/.3;col=mix(vec3(.36,.29,.17),vec3(.055,.14,.05),smoothstep(.4,.55,m+fbm(p*14.)*.12));col=mix(col,vec3(.2,.16,.12),smoothstep(.2,.55,e));col=mix(col,vec3(.8,.83,.86),smoothstep(.62,.85,e));col*=.7+fbm(p*24.)*.6;}
+ col=mix(col,vec3(.83,.86,.9),smoothstep(.72,.82,abs(d.y)+fbm(p*6.)*.12));
+ float coast=step(sea,h)*step(h,sea+.07);em=coast*smoothstep(.55,.75,fbm(p*5.+2.))*step(.62,vn(p*90.));
+ h=max(h,sea);}
+if(uType==1){vec3 c1=voro(p*5.+w),c2=voro(p*17.);h=.4+c1.z*.25+c2.z*.08-smoothstep(.06,.0,c1.y)*.3;
+ col=mix(vec3(.09,.085,.085),vec3(.24,.2,.17),c1.z)*(.7+c2.z*.6);col=mix(col,vec3(.3,.12,.04),smoothstep(.55,.7,fbm(p*3.+7.))*.6);col*=1.-smoothstep(.05,0.,c1.y)*.7;
+ em=smoothstep(.035,0.,c1.y)*smoothstep(.42,.6,fbm(p*2.))+step(.7,vn(p*110.))*smoothstep(.45,.65,fbm(p*4.+3.))*smoothstep(.1,.02,c2.y);spec=.35;}
+if(uType==2){vec3 c1=voro(p*3.5+w*2.5),c2=voro(p*11.+w*3.);h=.45+ridge(p*3.+w*2.)*.4-smoothstep(.15,0.,c1.y)*.2;
+ col=mix(vec3(.08,.018,.03),vec3(.22,.08,.1),fbm(p*4.+w));col=mix(col,vec3(.1,.11,.035),smoothstep(.5,.68,fbm(p*2.+13.)));col=mix(col,vec3(.3,.16,.17),smoothstep(.1,0.,c2.y)*.5);col*=.65+fbm(p*20.)*.7;
+ em=smoothstep(.045,0.,c1.y)*smoothstep(.45,.62,fbm(p*3.+5.))+smoothstep(.12,0.,c2.x)*step(.8,c2.z);spec=.5*smoothstep(.55,.7,fbm(p*5.));}
+if(uType==3){vec3 c1=voro(p*6.+w),c2=voro(p*19.+w);h=.35+c1.z*.3+(1.-c2.x)*.12+fbm(p*2.)*.2;
+ col=mix(vec3(.025,.035,.09),vec3(.22,.46,.55),smoothstep(.35,.65,fbm(p*1.6+w)));col=mix(col,vec3(.72,.82,.9),step(.72,c1.z)*.8);col*=.6+c2.z*.7;
+ em=smoothstep(.03,0.,c1.y)*smoothstep(.45,.65,fbm(p*3.))+step(.93,c2.z)*smoothstep(.3,0.,c2.x);spec=.85;}
+if(uType==4){float y=d.y*7.+(fbm(p*2.+w*2.)-.5)*2.6;float b=vn(vec3(y,uSeed,1.))*.6+vn(vec3(y*3.,2.,uSeed))*.4;col=mix(vec3(.2,.1,.06),vec3(.62,.49,.33),b);col=mix(col,vec3(.7,.66,.58),smoothstep(.55,.8,vn(vec3(y*1.7,5.,3.))));col*=.8+fbm(p*vec3(3.,14.,3.)+w*3.)*.45;h=.5;}
+ vec3 cp=d*2.6+uSeed*.37;vec3 cw=vec3(fbm(cp*1.4),fbm(cp*1.4+7.),fbm(cp*1.4+3.));cl=smoothstep(.5,.78,fbm(cp*vec3(1.,2.1,1.)+cw*2.3))*(.6+.4*fbm(cp*11.));
+ if(uPass==0)gl_FragColor=vec4(col,spec);else gl_FragColor=vec4(h,em,cl,1.);}`});
+const bakeScene=new THREE.Scene();bakeScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),bakeMat));
+const planetCache={};
+function bakePlanet(id){const key=id+CFG.planetRes;if(planetCache[key])return planetCache[key];const w=+CFG.planetRes,h=w/2,out=[];
+for(let pass=0;pass<2;pass++){const rt=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false,wrapS:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true});rt.texture.anisotropy=8;
+bakeMat.uniforms.uType.value=PLANETS[id].t;bakeMat.uniforms.uSeed.value=SEEDS[id];bakeMat.uniforms.uPass.value=pass;renderer.setRenderTarget(rt);renderer.render(bakeScene,quadCam);out.push(rt.texture)}
+renderer.setRenderTarget(null);return planetCache[key]=out}
+function makePlanet(){const u={surf:{value:null},aux:{value:null},uSun:{value:V(-.72,.52,.18).normalize()},uT:{value:0},uEmi:{value:V(1,1,1)},uAtm:{value:V(1,1,1)},uCloud:{value:1}};
+const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:`varying vec2 vU;varying vec3 vN,vW,vT;void main(){vU=uv;vN=normalize(mat3(modelMatrix)*normal);vT=normalize(mat3(modelMatrix)*vec3(position.z,0.,-position.x+1e-5));vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform sampler2D surf,aux;uniform vec3 uSun,uEmi,uAtm;uniform float uT,uCloud;varying vec2 vU;varying vec3 vN,vW,vT;
+void main(){vec2 u=vec2(vU.x+uT*.0009,vU.y);vec4 s=texture2D(surf,u);vec4 a=texture2D(aux,u);
+vec3 N=normalize(vN),T=normalize(vT),B=cross(N,T);
+float e=1./1024.;float hx=texture2D(aux,u+vec2(e,0.)).r-a.r,hy=texture2D(aux,u+vec2(0.,e*2.)).r-a.r;
+vec3 n=normalize(N-(T*hx+B*hy)*(1.-step(.99,s.a))*9.);
+vec3 V_=normalize(cameraPosition-vW);float nl=dot(n,uSun),gl=dot(N,uSun);float day=smoothstep(-.18,.22,gl);
+float detail=texture2D(aux,u*13.).r;
+vec3 col=s.rgb*(.8+detail*.4)*(max(nl,0.)*2.4*vec3(1.,.93,.84)+vec3(.018,.028,.05));
+vec3 H=normalize(uSun+V_);col+=s.a*vec3(1.,.82,.6)*pow(max(dot(N,H),0.),140.)*2.6*day;
+float cl=texture2D(aux,u+vec2(uT*.0014,0.)).b*uCloud;float sh=texture2D(aux,u+vec2(uT*.0014-.0022,.003)).b*uCloud;
+col*=1.-sh*.55*day;
+col+=uEmi*a.g*(2.6-day*1.9);
+vec3 cc=mix(vec3(.01,.012,.02),vec3(.86,.84,.82),day)*(.45+max(gl,0.)*.7);cc=mix(cc,cc*vec3(1.2,.62,.4),smoothstep(.35,0.,gl));
+col=mix(col,cc,clamp(cl*1.1,0.,.94));
+float fr=pow(1.-max(dot(N,V_),0.),2.4);
+col=mix(col,uAtm*(.15+day*1.25),clamp(fr*.9+.05*day,0.,.92));
+col+=vec3(1.,.35,.1)*smoothstep(.25,0.,abs(gl))*.09;
+gl_FragColor=vec4(col,1.);}`});
+const g=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(1,160,112),m);g.add(body);
+const am=new THREE.ShaderMaterial({uniforms:{uAtm:u.uAtm,uSun:u.uSun},side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+vertexShader:`varying vec3 vN,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform vec3 uAtm,uSun;varying vec3 vN,vW;void main(){vec3 N=normalize(vN),V_=normalize(cameraPosition-vW);float d=clamp(-dot(N,V_)/.27,0.,1.);float s=dot(N,uSun);vec3 c=mix(vec3(1.,.38,.12),uAtm,smoothstep(-.05,.35,s));gl_FragColor=vec4(c*pow(d,2.6)*smoothstep(-.3,.35,s)*2.1,1.);}`});
+g.add(new THREE.Mesh(new THREE.SphereGeometry(1.038,128,96),am));g.userData={u};scene.add(g);return g}
+let planet,moon;
+function setPlanet(obj,id){const u=obj.userData.u,[s,a]=bakePlanet(id),P=PLANETS[id];u.surf.value=s;u.aux.value=a;u.uEmi.value.set(...P.emi);u.uAtm.value.set(...P.atm);u.uCloud.value=CFG.clouds?P.cloud:0}
+
+/* ================= 地表 ================= */
+const HN=512,TILE=420,GROUND=-58;
+const heightData=(()=>{const d=new Float32Array(HN*HN);const lat=(f,s)=>{const r=seeded(s),g=new Float32Array(f*f);for(let i=0;i<g.length;i++)g[i]=r();return g};
+let amp=.5;for(let o=0;o<6;o++){const f=4<<o,g=lat(f,1234+o*77);for(let y=0;y<HN;y++)for(let x=0;x<HN;x++){const fx=x/HN*f,fy=y/HN*f,ix=fx|0,iy=fy|0;let tx=fx-ix,ty=fy-iy;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);const x1=(ix+1)%f,y1=(iy+1)%f;
+let v=lerp(lerp(g[iy*f+ix],g[iy*f+x1],tx),lerp(g[y1*f+ix],g[y1*f+x1],tx),ty);if(o>0&&o<4){const r=1-Math.abs(v*2-1);v=lerp(v,r*r,.55)}d[y*HN+x]+=v*amp}amp*=.5}
+let mn=9,mx=-9;for(const v of d){if(v<mn)mn=v;if(v>mx)mx=v}for(let i=0;i<d.length;i++)d[i]=(d[i]-mn)/(mx-mn);return d})();
+const heightTex=(()=>{const h=new Uint16Array(HN*HN);for(let i=0;i<h.length;i++)h[i]=THREE.DataUtils.toHalfFloat(heightData[i]);const t=new THREE.DataTexture(h,HN,HN,THREE.RedFormat,THREE.HalfFloatType);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t})();
+const WATER=.4;let scroll=0,groundAmp=28,groundType=0;
+function groundH(x,z){const u=((x/TILE)%1+1)%1*HN,v=((((z-scroll)/TILE)%1)+1)%1*HN;let h=heightData[(v|0)%HN*HN+(u|0)%HN];if(groundType===0||groundType===2)h=Math.max(h,WATER);return GROUND+h*groundAmp}
+const terrUni={hm:{value:heightTex},uScroll:{value:0},uType:{value:0},uAmp:{value:28},uFog:{value:V(.3,.4,.5)},uEmi:{value:V(1,1,1)},uT:{value:0},uCloudAmt:{value:1}};
+const terrain=(()=>{const g=new THREE.PlaneGeometry(1300,1100,isMobile?220:330,isMobile?190:290);g.rotateX(-PI/2);g.translate(0,0,-230);
+const m=new THREE.ShaderMaterial({uniforms:terrUni,vertexShader:`uniform sampler2D hm;uniform float uScroll,uAmp;uniform int uType;varying vec3 vW;
+void main(){vec3 p=position;float h=textureLod(hm,vec2(p.x,p.z-uScroll)/${TILE}.,0.).r;if(uType==0||uType==2)h=max(h,${WATER});p.y=${GROUND}.+h*uAmp;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+fragmentShader:`uniform sampler2D hm;uniform float uScroll,uAmp,uT,uCloudAmt;uniform int uType;uniform vec3 uFog,uEmi;varying vec3 vW;
+float H(vec2 p){return texture2D(hm,p/${TILE}.).r;}
+float D(vec2 p){return H(p*7.3+13.)*.7+H(p*29.)*.3;}
+float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+void main(){vec2 p=vec2(vW.x,vW.z-uScroll);float h=H(p);float e=1.1;
+float hx=H(p+vec2(e,0.))-h,hz=H(p+vec2(0.,e))-h;float d=D(p);float dx=D(p+vec2(.25,0.))-d,dz=D(p+vec2(0.,.25))-d;
+vec3 n=normalize(vec3(-hx*uAmp/e-dx*7.,1.,-hz*uAmp/e-dz*7.));
+float slope=1.-n.y;vec3 col;float spec=0.,em=0.,gl=12.;float m=H(p*.37+171.);
+if(uType==0){col=mix(vec3(.23,.19,.11),vec3(.035,.085,.03),smoothstep(.4,.55,m+d*.25-.1));col=mix(col,vec3(.12,.1,.085),smoothstep(.12,.34,slope)+smoothstep(.62,.76,h));col=mix(col,vec3(.7,.74,.78),smoothstep(.78,.86,h+d*.08)*(1.-slope));col*=.55+d*.95;
+ vec2 g=p/5.;float city=smoothstep(.6,.7,H(p*.8+311.))*step(h,.56)*step(${WATER}+.01,h);vec2 f=fract(g);float road=step(.86,f.x)+step(.86,f.y);col=mix(col,vec3(.1,.098,.095)*(.6+hh(floor(g*3.))*.8),city);col*=1.-road*city*.6;em=city*step(.965,hh(floor(p*1.4)))*1.3;
+ if(h<${WATER}+.003){float wv=D(p*2.+uT*1.3)-D(p*2.6-uT*1.1+7.);n=normalize(vec3(wv*.45,1.,(D(p*3.1+uT)-.5)*.3));float dp=smoothstep(${WATER}-.16,${WATER},h);col=mix(vec3(.004,.022,.05),vec3(.02,.12,.14),dp*dp);col+=vec3(.5)*smoothstep(.93,1.,dp)*step(.5,d);spec=1.6;gl=90.;em=0.;}}
+else if(uType==1){vec2 g=p/11.;vec2 id=floor(g),f=fract(g);float r=hh(id);vec2 g2=p/2.75;vec2 f2=fract(g2);float r2=hh(floor(g2)+7.);
+ col=mix(vec3(.038,.036,.036),vec3(.13,.105,.085),r)*(.6+d*.8);col*=.8+r2*.4;col=mix(col,vec3(.16,.06,.02),smoothstep(.55,.72,m));
+ float seam=max(step(.965,f.x),step(.965,f.y)),s2=max(step(.93,f2.x),step(.93,f2.y));col*=1.-seam*.7-s2*.25;spec=.5;gl=34.;
+ n=normalize(n+vec3((r-.5)*.12+(step(f2.x,.08)-step(.9,f2.x))*.4,0.,(step(f2.y,.08)-step(.9,f2.y))*.4));
+ em=seam*step(.72,hh(id+3.))*(1.+sin(uT*2.+r*20.)*.4)+step(.985,hh(floor(p*1.1)))*step(.4,r)+smoothstep(.34,.29,h)*(.8+D(p*3.+uT*.6));}
+else if(uType==2){col=mix(vec3(.055,.01,.022),vec3(.17,.055,.065),m+d*.4-.2);col=mix(col,vec3(.075,.085,.02),smoothstep(.55,.68,H(p*.55+57.)));col*=.5+d*1.1;
+ float v1=abs(H(p*1.7+vec2(H(p*3.)*22.))-.5),v2=abs(H(p*4.3+91.)-.5);col=mix(col,vec3(.24,.1,.11),smoothstep(.035,.0,v2)*.8);em=smoothstep(.012,.0,v1)*(.7+.5*sin(uT*1.6+p.x*.08+p.y*.06));spec=.55;gl=28.;
+ if(h<${WATER}+.003){n=normalize(vec3((D(p+uT*.5)-.5)*.5,1.,(D(p*1.3-uT*.4)-.5)*.5));col=vec3(.035,.05,.006);spec=1.3;gl=60.;em=step(.74,D(p*1.5+uT*.2))*.28;}}
+else{vec2 g=p/8.+vec2(D(p*.5),D(p*.5+9.))*2.;vec2 id=floor(g);float r=hh(id);col=mix(vec3(.028,.045,.1),vec3(.2,.4,.5),smoothstep(.38,.64,m));col=mix(col,vec3(.62,.72,.82),smoothstep(.6,.8,h+d*.15));col*=.65+r*.6;
+ n=normalize(n+vec3(r-.5,0.,hh(id+5.)-.5)*.55);spec=1.5;gl=55.;float v1=abs(H(p*2.1+33.)-.5);em=smoothstep(.01,0.,v1)*.8+step(.975,hh(floor(p*.9)))*.9;}
+vec3 L=normalize(vec3(-.55,.62,.22));float nl=max(dot(n,L),0.);
+float sh=1.;float o=H(p+L.xz*7.)-h-7.*L.y/uAmp;sh-=smoothstep(0.,.08,o)*.65;float o2=H(p+L.xz*2.5)-h-2.5*L.y/uAmp;sh-=smoothstep(0.,.03,o2)*.25;
+float cs=smoothstep(.5,.75,H((p+vec2(0.,-uScroll*.35))*.62+uT*1.2+40.))*uCloudAmt;sh*=1.-cs*.5;
+vec3 V_=normalize(cameraPosition-vW);vec3 c=col*(nl*sh*2.5*vec3(1.,.9,.77)+vec3(.15,.22,.33)*(.6+n.y*.6));
+c+=spec*vec3(1.,.85,.62)*pow(max(dot(n,normalize(L+V_)),0.),gl)*sh;c+=spec*uFog*pow(1.-max(dot(n,V_),0.),4.)*.8;
+c+=uEmi*em*2.2;float dist=length(cameraPosition-vW);float fog=clamp(1.-exp(-max(dist-90.,0.)*.0026),0.,1.);c=mix(c,uFog*.85,fog);gl_FragColor=vec4(c,1.);}`});
+const t=new THREE.Mesh(g,m);t.frustumCulled=false;scene.add(t);return t})();
+const cloudUni={hm:{value:heightTex},uScroll:{value:0},uT:{value:0},uCol:{value:V(1,1,1)},uAmt:{value:1},uOff:{value:0}};
+function cloudLayer(y,off,amt){const u=Object.assign({},cloudUni,{uOff:{value:off},uK:{value:amt}});const m=new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,
+vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform sampler2D hm;uniform float uScroll,uT,uAmt,uOff,uK;uniform vec3 uCol;varying vec3 vW;
+float H(vec2 p){return texture2D(hm,p/${TILE}.).r;}
+float dens(vec2 p){float a=H(p*.62+uT*1.2+40.+uOff);float w=H(p*1.9+uOff*3.);return smoothstep(.52,.8,a+(w-.5)*.5+(H(p*7.+uT*3.)-.5)*.2);}
+void main(){vec2 p=vec2(vW.x,vW.z-uScroll*1.35);float d=dens(p);if(d<.01)discard;float l=clamp((d-dens(p+vec2(-4.,1.6)))*1.6+.6,0.,1.2);vec3 c=uCol*mix(.3,1.2,l);float dist=length(cameraPosition-vW);gl_FragColor=vec4(c,d*uAmt*uK*(1.-smoothstep(350.,600.,dist)));}`});
+const p=new THREE.Mesh(new THREE.PlaneGeometry(1300,1100).rotateX(-PI/2).translate(0,y,-230),m);p.renderOrder=1;scene.add(p);return p}
+const clouds=[cloudLayer(-27,0,.7),cloudLayer(-15,83,.28)];
+
+/* ================= 地表建筑群 / 碎星 / 轨道巨构 ================= */
+const decor=new THREE.Group(),belt=new THREE.Group(),orbital=new THREE.Group();scene.add(decor,belt,orbital);
+let decorItems=[],decorMeshes=[];
+const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpE=new THREE.Euler(),tmpP=V(),tmpS=V();
+function mat4(px,py,pz,rx,ry,rz,sx,sy,sz){tmpE.set(rx,ry,rz);tmpQ.setFromEuler(tmpE);return new THREE.Matrix4().compose(V(px,py,pz),tmpQ,V(sx,sy,sz))}
+function buildDecor(type){for(const m of decorMeshes){decor.remove(m);m.dispose()}decorMeshes=[];decorItems=[];
+const r=seeded(type*31+5),R=(a,b)=>a+r()*(b-a);
+const tone_=[[0x6a675f,0x8a8478,0x4a4844],[0x4a403a,0x6a5848,0x2e2a28],[0x4a1c28,0x6a3040,0x2a2412],[0x6ac8e0,0x9ae8ff,0x3a5aa0]][type];
+const emi=[[2.4,1.6,.7],[3,1.2,.2],[.8,2.6,.4],[.4,2.2,3]][type];
+const geos=[[GEO.block,MAT.metal],[[GEO.tube,MAT.alloy],[GEO.horn,MAT.chitin],[GEO.shard,MAT.crystal]],[GEO.orb,MAT.glow]];
+const main=type===0?geos[0]:geos[1][type-1];
+const sec=type===2?[GEO.flesh,MAT.flesh]:type===3?[GEO.shard2,MAT.crystal]:[GEO.block,MAT.metal];
+const mk=(g,m,n)=>{const im=new THREE.InstancedMesh(g,m,n);im.frustumCulled=false;decor.add(im);decorMeshes.push(im);return im};
+const A=mk(main[0],main[1],420),B=mk(sec[0],sec[1],260),G=mk(GEO.orb,MAT.glow,300);let na=0,nb=0,ng=0;const col=new THREE.Color();
+for(let c=0;c<30;c++){const cx=R(-190,190),cz=R(-420,120),cnt=8+(r()*14|0);
+for(let i=0;i<cnt;i++){const x=cx+R(-22,22),z=cz+R(-22,22),central=i<2,h=central?R(8,15):R(1.5,6);
+if(na<420){let lm;if(type===0)lm=mat4(0,h*.4,0,0,r()<.8?0:R(0,1),r()<.15?R(-.3,.3):0,R(1,2.4),h*.55,R(1,2.4));
+else if(type===1)lm=mat4(0,h*.5,0,PI/2,0,0,R(1.6,3.4),R(1.6,3.4),h*.55);
+else if(type===2)lm=mat4(0,h*.55,0,-PI/2+R(-.4,.4),R(-3,3),0,R(2,4),R(2,4),h*.6);
+else lm=mat4(0,h*.45,0,-PI/2+R(-.5,.5),R(-.5,.5),R(0,3),R(1.4,3),R(1.4,3),h*.65);
+decorItems.push({m:A,i:na,x,z,lm,sink:0});A.setColorAt(na++,col.set(tone_[i%3]))}
+if(nb<260&&i%2){const s=R(1.2,3.6);decorItems.push({m:B,i:nb,x:x+R(-5,5),z:z+R(-5,5),lm:mat4(0,s*.3,0,R(-.2,.2),R(0,TAU),0,s,type<2?s*.45:s*.7,s),sink:0});B.setColorAt(nb++,col.set(tone_[(i+1)%3]))}
+if(ng<300&&(central||r()<.22)){const s=central?R(.45,.8):R(.18,.35);decorItems.push({m:G,i:ng,x:central?x:x+R(-3,3),z:central?z:z+R(-3,3),lm:mat4(0,central?h*(type===0?.98:1.08):R(.5,2),0,0,0,0,s,s,s),sink:0});G.setColorAt(ng++,col.setRGB(...emi))}}}
+A.count=na;B.count=nb;G.count=ng;for(const m of decorMeshes){m.instanceColor.needsUpdate=true}}
+function updateDecor(){for(const d of decorItems){let z=d.z+scroll;z=((z+420)%540+540)%540-420;tmpM.copy(d.lm);const e=tmpM.elements;e[12]+=d.x;e[13]+=groundH(d.x,z)-.3;e[14]+=z;d.m.setMatrixAt(d.i,tmpM)}for(const m of decorMeshes)m.instanceMatrix.needsUpdate=true}
+/* 碎星带 */
+const beltRocks=[];let beltMesh;
+function buildBelt(){beltMesh=new THREE.InstancedMesh(GEO.rock,MAT.rock,340);beltMesh.frustumCulled=false;belt.add(beltMesh);const col=new THREE.Color();
+for(let i=0;i<340;i++){const y=-rand(16,230),big=Math.random()<.05;beltRocks.push({x:rand(-220,220),y,z:rand(-420,140),s:big?rand(10,24):rand(.5,4.5),a:V(rand(-1,1),rand(-1,1),rand(-1,1)).normalize(),r:rand(TAU),w:rand(-.5,.5),v:14*60/(60-y)+rand(2)});
+if(beltRocks[i].s>9)beltRocks[i].y-=50;beltMesh.setColorAt(i,col.setHSL(rand(.04,.1),rand(.05,.25),rand(.18,.42)))}}
+function updateBelt(dt){for(let i=0;i<beltRocks.length;i++){const o=beltRocks[i];o.z+=o.v*dt*.55;if(o.z>140)o.z-=560;o.r+=o.w*dt;tmpQ.setFromAxisAngle(o.a,o.r);tmpM.compose(tmpP.set(o.x,o.y,o.z),tmpQ,tmpS.set(o.s,o.s*.75,o.s*1.1));beltMesh.setMatrixAt(i,tmpM)}beltMesh.instanceMatrix.needsUpdate=true}
+/* 轨道巨构 */
+function buildOrbital(planetId){while(orbital.children.length)orbital.remove(orbital.children[0]);
+const mats={};const M=(base,hex)=>{const k=base+hex;if(!mats[k]){mats[k]=MAT[base].clone();mats[k].color.set(hex);if(MAT[base].onBeforeCompile&&(base==='crystal'||base==='flesh')){mats[k].onBeforeCompile=MAT[base].onBeforeCompile;mats[k].customProgramCacheKey=MAT[base].customProgramCacheKey}}return mats[k]};
+const gm=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c)});
+const add=(g,geo,mat,x,y,z,rx,ry,rz,sx,sy,sz)=>{const m=new THREE.Mesh(GEO[geo],mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);g.add(m);return m};
+const kind={terra:0,forge:1,hive:2,crystal:3,gas:0}[planetId];
+const st=new THREE.Group();st.userData={vz:2.2,z0:-130,range:520,spin:.02};st.position.set(-62,-120,-150);
+if(kind===0||kind===1){const hull=M('metal',kind?'#6a5a4c':'#8a909a'),dk=M('alloy','#3a3e46');
+for(let i=0;i<40;i++){const a=i/40*TAU,x=Math.cos(a)*34,z=Math.sin(a)*34;add(st,'block',i%4?hull:dk,x,0,z,0,-a,0,3,i%4?1.6:3,2.9);if(i%2)add(st,'orb',gm(kind?[3,1.3,.3]:[1,2,3]),x*1.1,1.4,z*1.1,0,0,0,.35,.35,.35);add(st,'rect',dk,x*1.14,-1,z*1.14,0,-a,0,1.6,1.4,3)}
+for(let i=0;i<6;i++){const a=i/6*TAU;add(st,'tube',dk,Math.cos(a)*17,0,Math.sin(a)*17,0,-a+PI/2,0,1.4,1.4,17)}
+add(st,'dodeca',hull,0,0,0,0,0,0,9,7,9);add(st,'tube',dk,0,9,0,PI/2,0,0,4,4,7);
+for(const s of[-1,1])for(let i=0;i<5;i++)add(st,'rect',M('alloy','#1c3160'),s*(46+i*9),0,0,0,0,0,4.2,.4,11)}
+else if(kind===2){const fl=M('flesh','#6a2838'),ch=M('chitin','#5a3a50');for(let i=0;i<60;i++){const t=i/60,a=t*9;add(st,i%3?'flesh':'scute',i%3?fl:ch,Math.cos(a)*(6+t*24),Math.sin(t*7)*6,Math.sin(a)*(6+t*24),rand(-.5,.5),-a,rand(-.5,.5),7-t*5,6-t*4,8-t*5);if(i%4===0)add(st,'sac',gm([.5,1.8,.25]),Math.cos(a)*(9+t*24),Math.sin(t*7)*6+3,Math.sin(a)*(9+t*24),0,0,0,1.2,1.2,1.2)}
+for(let i=0;i<9;i++)add(st,'horn',ch,rand(-12,12),rand(-6,10),rand(-12,12),rand(-3,3),rand(-3,3),0,6,6,11)}
+else{const cr=M('crystal','#5ab8e8'),cr2=M('crystal','#8a7ae0');for(let i=0;i<46;i++){const u=rand(-1,1),a=rand(TAU),q=Math.sqrt(1-u*u),R=i<14?5:rand(16,32);const d=V(q*Math.cos(a),u*.6,q*Math.sin(a));const m=add(st,i%2?'shard':'shard2',i%3?cr:cr2,d.x*R,d.y*R,d.z*R,0,0,0,i<14?6:3,i<14?6:3,i<14?13:rand(3,8));m.lookAt(V(d.x*99,d.y*99,d.z*99).add(st.position))}
+add(st,'ring',gm([.3,1.6,2.4]),0,0,0,.2,0,.1,25,4,25)}
+orbital.add(st);
+for(let i=0;i<6;i++){const s=new THREE.Group();s.userData={vz:rand(4,9),range:520,spin:rand(-.3,.3)};s.position.set(rand(-90,90),-rand(35,90),rand(-350,60));
+const h=M(kind===2?'chitin':kind===3?'crystal':'metal',['#9aa0a8','#8a6c54','#6a3448','#7ad0f0'][kind]);
+if(kind<2){add(s,'tube',h,0,0,0,0,0,0,2,2,2.6);for(const k of[-1,1])for(let j=0;j<3;j++)add(s,'rect',M('alloy','#1c3160'),k*(2.6+j*2.2),0,0,0,0,0,1,.25,2.2);add(s,'orb',gm([3,.6,.3]),0,1.2,0,0,0,0,.25,.25,.25)}
+else for(let j=0;j<7;j++)add(s,kind===2?(j?'horn':'flesh'):'shard',h,rand(-2,2),rand(-1,1),rand(-2,2),rand(-3,3),rand(-3,3),0,rand(1,2.4),rand(1,2.4),rand(1.5,3));
+orbital.add(s)}}
+function updateOrbital(dt){for(const g of orbital.children){const u=g.userData;g.position.z+=u.vz*dt*CFG.pace;g.rotation.y+=u.spin*dt;if(g.position.z>170){g.position.z-=u.range;g.position.x=rand(-90,90)}}}
+
+let envMode='orbit',envPlanet='terra';
+function setEnvironment(mode,pid){envMode=mode;envPlanet=pid;const P=PLANETS[pid],surf=mode==='surface';
+terrain.visible=decor.visible=surf;for(const c of clouds)c.visible=surf&&CFG.clouds;
+planet.visible=!surf;moon.visible=!surf&&mode!=='belt';belt.visible=mode==='belt';orbital.visible=mode==='orbit';
+if(surf){groundType=P.t>3?0:P.t;terrUni.uType.value=groundType;groundAmp=[30,22,28,32][groundType];terrUni.uAmp.value=groundAmp;terrUni.uFog.value.set(...P.fog);terrUni.uEmi.value.set(...P.emi);terrUni.uCloudAmt.value=CFG.clouds?1:0;
+cloudUni.uCol.value.set(...[[.9,.92,.96],[.42,.3,.22],[.34,.2,.28],[.72,.9,1.]][groundType]);cloudUni.uAmt.value=[1,.8,.8,.6][groundType];
+buildDecor(groundType);scene.background=new THREE.Color().setRGB(...P.fog);hemi.color.setRGB(...P.fog).multiplyScalar(1.8);hemi.intensity=1}
+else{scene.background=skyCube.texture;hemi.color.set(0x8aa4c8);hemi.intensity=.55;setPlanet(planet,pid);if(mode==='orbit'){buildOrbital(pid);setPlanet(moon,pid==='crystal'?'gas':pid==='hive'?'terra':'crystal')}}
+rim.color.setRGB(...P.atm)}
+
+/* ================= 建模：零件装配蓝图 ================= */
+GEO.wingL=slab([[0,.35],[0,-.55],[-1.3,-.85],[-2.35,-1.15],[-2.2,-.75]],0.12,0.04);
+const colCache={};
+function C(hex,k=1){const key=hex+'|'+k;let c=colCache[key];if(!c){const t=new THREE.Color(hex);c=colCache[key]=[t.r*k,t.g*k,t.b*k]}return c}
+function Builder(seed){const parts=[],r=seeded(seed);
+const R=(a,b)=>a+r()*(b-a);
+function add(k,x,y,z,sx,sy,sz,c,o={}){const q=new THREE.Quaternion();
+if(o.q)q.copy(o.q);else if(o.n){const n=V(...o.n).normalize();q.setFromUnitVectors(o.axis==='z'?V(0,0,1):UP,n);if(o.tw)q.multiply(tmpQ.setFromAxisAngle(o.axis==='z'?V(0,0,1):UP,o.tw))}else q.setFromEuler(new THREE.Euler(o.rx||0,o.ry||0,o.rz||0,'YXZ'));
+const p={k,p:V(x,y,z),q,s:V(sx,sy,sz),c,hpK:o.a||0,l:o.l||0,anim:o.anim||null,ph:o.ph===undefined?r()*TAU:o.ph,w:o.w||0,seg:o.seg||0,tur:o.tur||0,weak:o.weak||0};
+p.m=new THREE.Matrix4().compose(p.p,p.q,p.s);parts.push(p);return p}
+return{parts,add,R,r}}
+function fib(n){const out=[];for(let i=0;i<n;i++){const y=1-(i+.5)/n*2,q=Math.sqrt(1-y*y),a=i*2.399963;out.push([Math.cos(a)*q,y,Math.sin(a)*q])}return out}
+const TIERS={m:[['#8b95a3','#3a404a','#ff9a30'],['#a89f8a','#403c36','#ffb428'],['#56708a','#1f2a36','#ff6a18'],['#2b2f38','#a8854a','#ff3214'],['#e8e2d2','#35202a','#ff1438']],
+b:[['#8a7440','#4a3628','#9cff40'],['#8a4636','#38202a','#d8ff30'],['#66306e','#2c1436','#ff40a0'],['#3a1a1e','#a03424','#ff5a28'],['#1a1620','#7a1242','#b848ff']],
+x:[['#8ae4f8','#4a8ec0','#40e4ff'],['#74b4ff','#4a58c8','#5a9cff'],['#bc98ff','#6440b0','#b070ff'],['#ff92d0','#983478','#ff48b0'],['#ffeab0','#c08028','#ffbc38']]};
+const pal=(f,t)=>{const p=TIERS[f][t-1];return{a:C(p[0]),b:C(p[1]),g:C(p[2],3.2),g2:C(p[2],1.6),hex:p[2]}};
+
+/* ---- 律令军：秩序、对称、层层方甲 ---- */
+function mDrone(B,t,P){const{add}=B;add('mbody:alloy',0,0,0,.75,.75,.75,P.a);add('wing:metal',.3,0,.1,.55,.8,.7,P.b,{rz:.18});add('wingL:metal',-.3,0,.1,.55,.8,.7,P.b,{rz:-.18});
+add('orb:glow',0,.3,.45,.17,.12,.22,P.g);add('orb:glow',0,0,-1,.2,.2,.3,C('#60b0ff',2.5));
+if(t>=3)add('rect:alloy',0,.46,-.15,.42,.5,.75,P.a,{a:.4,l:1});if(t>=5){add('spine:metal',.55,.05,.7,.6,.8,.8,P.b);add('spine:metal',-.55,.05,.7,.6,.8,.8,P.b)}}
+function mFighter(B,t,P){const{add}=B;add('mbody:alloy',0,0,0,1.5,1.5,1.5,P.b);add('prow:metal',0,0,2,.9,1,.9,P.a,{a:1,l:1});
+for(const s of[-1,1]){add(s>0?'wing:metal':'wingL:metal',s*.8,0,.2,1.05,2,1.25,P.a,{a:1.2});add('block:metal',s*1.1,0,-.5,.45,.55,1.1,P.b,{a:1,l:1});add('tube:alloy',s*.6,0,-1.8,.6,.6,.55,P.b);add('orb:glow',s*.6,0,-2.45,.24,.24,.4,C('#58a8ff',3));add('tube:alloy',s*2.1,.05,.1,.22,.22,.8,P.b,{a:.6,tur:1})}
+add('orb:glow',0,.62,1.15,.26,.15,.4,P.g);
+const L=1+Math.floor(t/2);for(let l=0;l<L;l++)for(const s of[-1,1])for(let j=0;j<3-l%2;j++)add('rect:'+(l%2?'metal':'alloy'),s*.52,.62+l*.3,.5-j*.82+(l%2)*-.4,.48,.8,.52,l%2?P.b:P.a,{a:1,l:l+1,rz:-s*.2});
+if(t>=4)for(const s of[-1,1])add('spine:metal',s*1.7,.2,1,.9,1,1.3,P.b,{a:1,l:2})}
+function mHeavy(B,t,P){const{add}=B;add('block:alloy',0,0,0,1.5,.9,1.8,P.b);add('orb:glow',0,.2,2.35,.55,.3,.3,P.g);
+const L=Math.min(4,2+Math.floor(t/2));const faces=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
+for(let l=0;l<L;l++){const d=1.45+l*.52,col=l%2?P.b:P.a;for(const f of faces){const[nx,ny,nz]=f;const u=ny?[1,0,0]:nx?[0,0,1]:[1,0,0],v=ny?[0,0,1]:[0,1,0];const off=ny?.9+l*.48:d+(nz?.35:0);
+const g=ny?[[-.5,-.55],[.5,-.55],[-.5,.55],[.5,.55]]:[[-.55,0],[.55,0]];
+for(const[a,b]of g){const e=1+l*.16;const x=nx*off+u[0]*a*2*e*.95+v[0]*b*2,y=ny*off+v[1]*b*2,z=nz*off+u[2]*a*2*e*1.1+v[2]*b*2*e;
+if(f[2]===1&&Math.abs(a)<.01&&l>0)continue;add('rect:'+(l%2?'metal':'alloy'),x,y,z,ny?.9*e:.95*e,1.05,ny?1.3*e:1.2,col,{n:f,a:1.5,l:l+1,tw:nx?PI/2:0})}}}
+for(const s of[-1,1])for(const z of[-1.6,1.6]){const x=s*(2.1+L*.4);add('block:metal',x,0,z,.6,.5,.75,P.b,{a:2,l:L,tur:1});add('tube:alloy',x,.25,z+1,.28,.28,.9,P.a)}
+for(const s of[-1,0,1])add('orb:glow',s*1.1,0,-2.7-L*.45,.4,.4,.55,C('#58a8ff',2.6));
+if(t>=4)for(const[x,z]of[[-1,-1],[1,-1],[-1,1],[1,1]])add('spine:metal',x*(1.6+L*.4),1,z*(1.6+L*.4),1.6,1.2,1.6,P.a,{ry:Math.atan2(x,z),a:1,l:L})}
+function mCapital(B,t,P){const{add}=B;
+for(let i=-4;i<=4;i++){const w=i>2?2.6-(i-2)*.7:3;add('block:alloy',0,0,i*2.4,w,1.3,1.22,i%2?P.b:P.a)}
+add('prow:metal',0,0,12.6,3.6,3,2.6,P.a,{a:4,l:2});
+const L=2+(t>2?1:0);for(let l=0;l<L;l++){for(let i=-4;i<=4;i++){for(const s of[-1,1]){add('rect:'+(l%2?'metal':'alloy'),s*(1.15+l*.12),1.2+l*.46,i*2.35+(l%2)*1.1,1.2,1.2,1.5,l%2?P.b:P.a,{a:2.2,l:l+1,rz:-s*.1});add('rect:metal',s*(3.25+l*.5),-l*.05,i*2.35-(l%2)*.8,1.3,1.3,1.25,l%2?P.a:P.b,{a:2,l:l+1,rz:-s*(PI/2-.12),ry:0})}}}
+for(let i=0;i<4;i++)for(const s of[-1,1]){const z=-7+i*4.6,x=s*(4.8+L*.4);add('block:metal',x,.2,z,.85,.7,.95,P.b,{a:6,l:L+1,tur:1});add('tube:alloy',x,.55,z+1.3,.4,.4,1.1,P.a);add('orb:glow',x,.95,z,.3,.2,.3,P.g);add('block:alloy',s*3.6,-.2,z,1.4,.35,.4,P.b)}
+for(let i=0;i<4;i++)add('block:metal',0,2.2+L*.4+i*.7,-5,1.4-i*.25,.45,2-i*.35,i%2?P.b:P.a,{a:3,l:L});add('orb:glow',0,3.6+L*.4,-3.6,.9,.25,.3,P.g);
+add('dodeca:glow',0,1.5+L*.4,4,.9,.6,.9,P.g,{anim:'spin',w:1.5,weak:1});
+for(const x of[-3,-1.5,0,1.5,3]){add('tube:alloy',x,0,-11.8,1.1,1.1,1,P.b);add('orb:glow',x,0,-13,.55,.55,.9,C('#58a8ff',3))}}
+
+/* ---- 蚀潮：不对称几丁铠甲 ---- */
+function bDrone(B,t,P){const{add,R}=B;add('flesh:flesh',0,0,-.1,.55,.55,.55,P.b);add('scute:chitin',0,.26,.05,.5,.6,.55,P.a,{rz:R(-.2,.2)});add('sac:glow',0,0,-.85,.24,.2,.34,P.g2);
+add('mwing:membrane',.25,.25,.1,.6,1,.6,P.g2,{anim:'wing',ph:0,ry:.35});add('mwing:membrane',-.25,.25,.05,-.46,1,.5,P.g2,{anim:'wing',ph:PI,ry:-.5});
+add('claw:chitin',.25,0,.7,.4,.4,.42,P.a,{ry:-.3});if(t<3)add('claw:chitin',-.25,0,.6,-.3,.3,.3,P.a,{ry:.3});else add('horn:chitin',-.3,.1,.7,.45,.45,.55,P.a,{ry:.25})}
+function bFighter(B,t,P){const{add,R}=B;add('flesh:flesh',0,0,0,1.25,1,1.2,P.b);add('flesh:flesh',.15,.1,1.35,.8,.75,.6,P.b);
+const L=1+Math.floor(t/2);for(let l=0;l<L;l++)for(let i=0;i<4-l;i++)add('scute:chitin',R(-.25,.45),.6+l*.34,.9-i*.82-l*.3,R(.85,1.45)-l*.08,1,R(.65,.95),(i+l)%2?P.a:P.b,{a:1,l:l+1,rx:-.14,rz:R(-.3,.3),ry:R(-.2,.2)});
+add('claw:chitin',1,0,1.9,1.3,1.3,1.35,P.a,{ry:-.45,a:1.4,l:1});add('claw:chitin',-.8,0,1.7,-.8,.8,.95,P.a,{ry:.5,a:.8,l:1});
+for(let i=0;i<3;i++)for(const s of[-1,1])add('leg:chitin',s*.8,-.2,.6-i*.8,s*R(.75,1.05),1,1,P.b,{anim:'leg',ph:i*2+(s>0?PI:0),ry:s*(i-1)*-.45});
+add('sac:glow',-.3,.15,-1.5,.55,.45,.7,P.g2,{a:.7,weak:1});add('orb:glow',.5,.45,1.8,.16,.16,.16,P.g);add('orb:glow',-.2,.5,1.85,.1,.1,.1,P.g);add('orb:glow',.05,.55,1.9,.07,.07,.07,P.g);
+if(t>=3)for(let i=0;i<3;i++)add('horn:chitin',R(.6,1.3),.6,-i*.7,.8,.8,.8,P.a,{a:.8,l:L,rx:-.7,ry:R(.5,1.3)});
+if(t>=4){add('mwing:membrane',.8,.5,-.2,1.3,1,1.3,P.g2,{anim:'wing',ph:0});add('mwing:membrane',-.8,.5,-.4,-1,1,1,P.g2,{anim:'wing',ph:1})}}
+function bHeavy(B,t,P){const{add,R}=B;add('flesh:flesh',0,0,0,2.4,1.6,2.3,P.b);add('flesh:flesh',.3,0,2.6,1.3,1.1,1,P.b);
+const L=Math.min(4,2+Math.floor(t/2));for(let l=0;l<L;l++){const pts=fib(30-l*4);for(const[x,y,z]of pts){if(y<-.05)continue;const d=1+l*.2;add('scute:chitin',x*2.3*d+l*.18,y*1.55*d+.2+l*.18,z*2.3*d-l*.1,R(.85,1.45),R(1,1.5),R(.8,1.3),l%2?P.b:P.a,{n:[x*.7+R(-.12,.12),y+.3,z*.7],tw:R(-.5,.5),a:1.3,l:l+1})}}
+for(let i=0;i<4;i++)for(const s of[-1,1])add('leg:chitin',s*2,-.4,1.6-i*1.15,s*R(1.6,2.2),2.2,2,P.b,{anim:'leg',ph:i*1.7+(s>0?PI:0),ry:s*(i-1.5)*-.3});
+add('claw:chitin',1.9,0,3.6,2.6,2.6,2.3,P.a,{ry:-.5,a:4,l:2});add('claw:chitin',-1.3,0,3.4,-1.6,1.6,1.7,P.a,{ry:.45,a:3,l:2});
+for(let i=0;i<4+t;i++)add('sac:glow',R(-2.2,2.2),R(.4,1.4),R(-3.4,-2),R(.35,.75),R(.35,.65),R(.4,.8),P.g2,{a:.8,weak:1,l:1});
+for(let i=0;i<t*2;i++)add('horn:chitin',R(-2.6,2.6),R(1.6,2.4),R(-2,1.5),R(.8,1.5),R(.8,1.5),R(.9,1.8),P.a,{a:1,l:L,rx:-R(.6,1.3),ry:R(-2,2)});
+add('orb:glow',.7,.6,3.5,.28,.28,.28,P.g);add('orb:glow',-.1,.75,3.55,.2,.2,.2,P.g)}
+function bCapital(B,t,P){const{add,R}=B;
+for(let i=0;i<7;i++){const z=7-i*2.8,w=i<2?3+i:5.2-(i-2)*.62,x=Math.sin(i*1.1)*1.2;add('flesh:flesh',x,0,z,w,w*.55,2.1,P.b);
+for(let l=0;l<(t>2?3:2);l++)for(let j=-2;j<=2;j++){if((i+j+l)%4===0&&l>0)continue;const a=j*.5+R(-.1,.1);add('scute:chitin',x+Math.sin(a)*(w*.85+l*.5)+R(-.3,.3),Math.cos(a)*(w*.55+l*.55),z+R(-.4,.4)-l*.7,w*.3+R(.2,.8),1.8,1.9+R(-.2,.6),(i+l)%2?P.a:P.b,{a:2.2,l:l+1,rz:-a,rx:-.18})}}
+for(let i=0;i<14;i++){const s=i%2?1:-1;add('sac:glow',s*R(4,6.4),R(-.3,1),R(-7,5),R(.6,1.2),R(.5,1),R(.6,1.3),P.g2,{a:3,weak:1,l:1,tur:i<8?1:0})}
+for(let k=0;k<9;k++){const bx=R(-3.5,3.5);for(let s=0;s<9;s++)add('horn:chitin',bx+(bx>0?s*.35:-s*.35),R(-.6,-.3),-11-s*1.05-(k%3),1.5-s*.14,1.5-s*.14,.9,s%2?P.a:P.b,{anim:'tail',ph:k,seg:s,ry:PI})}
+add('claw:chitin',3.2,0,11,5,4,4.2,P.a,{ry:-.45,a:9,l:2});add('claw:chitin',-2.2,0,10.2,-3.4,3,3.2,P.a,{ry:.5,a:7,l:2});
+for(let i=0;i<12;i++)add('horn:chitin',R(-4,4),R(2.5,4),R(-6,6),R(1.5,3),R(1.5,3),R(2,4),P.a,{a:2,l:3,rx:-R(.7,1.4),ry:R(-2.5,2.5)});
+add('orb:glow',1,2.2,9,.7,.7,.7,P.g);add('orb:glow',-.6,2.5,9.1,.45,.45,.45,P.g);add('orb:glow',-1.6,2,8.6,.3,.3,.3,P.g)}
+
+/* ---- 棱族：晶体包裹核心 ---- */
+function crystalShell(B,n,R0,sc,len,col,layer,hp,skipLow){for(const[x,y,z]of fib(n)){if(skipLow&&y<-.55)continue;const k=B.R(.75,1.25);B.add(B.r()<.5?'shard:crystal':'shard2:crystal',x*R0,y*R0,z*R0,sc*k,sc*k,len*k,col,{n:[x,y,z],axis:'z',tw:B.R(0,TAU),a:hp,l:layer})}}
+function xDrone(B,t,P){const{add}=B;add('shard:crystal',0,0,0,.6,.45,.85,P.a);add('gem:glow',0,0,0,.24,.24,.24,P.g,{anim:'spin',w:5});
+const n=t>=4?4:t>=2?3:2;for(let i=0;i<n;i++){const a=i/n*TAU;add('shard2:crystal',Math.cos(a)*.85,0,Math.sin(a)*.85,.24,.24,.5,P.b,{anim:'orbit',w:4,ry:a})}}
+function xFighter(B,t,P){const{add}=B;add('gem:glow',0,0,0,.6,.6,.6,P.g2,{anim:'spin',w:1.4});
+const L=1+Math.floor(t/2);for(let l=0;l<L;l++)crystalShell(B,9+l*6,.9+l*.55,.55+l*.04,.7+l*.1,l%2?P.b:P.a,l+1,1,true);
+for(let i=0;i<6;i++){const a=i/6*TAU,R0=2.2+L*.35;add('shard:crystal',Math.cos(a)*R0,0,Math.sin(a)*R0,.3,.3,1,P.a,{anim:'orbit',w:1.6,ry:a+PI/2,a:.8,l:L+1})}
+add('shard:crystal',0,0,2.1,.6,.4,1.4,P.b,{a:1.5,l:L})}
+function xHeavy(B,t,P){const{add}=B;add('dodeca:glow',0,0,0,1,1,1,P.g2,{anim:'spin',w:.6});
+const L=Math.min(4,2+Math.floor(t/2));for(let l=0;l<L;l++)crystalShell(B,14+l*9,1.4+l*.7,.85+l*.05,.8+l*.14,l%2?P.b:P.a,l+1,1.4,true);
+for(let i=0;i<8;i++){const a=i/8*TAU,R0=3.4+L*.55;add('gem:crystal',Math.cos(a)*R0,0,Math.sin(a)*R0,.55,.9,.55,P.a,{anim:'orbit',w:.7,a:2,l:L+1,tur:1,ry:a})}
+add('ring:glow',0,0,0,3+L*.6,1,3+L*.6,P.g2,{anim:'spin',w:.3})}
+function xCapital(B,t,P){const{add,R}=B;add('dodeca:glow',0,0,0,2.4,2.4,2.4,P.g,{anim:'spin',w:.4,weak:1});
+add('shard:crystal',0,0,6,2.8,2.2,6,P.a,{a:14,l:2});add('shard2:crystal',0,0,-6,2.8,2.2,6,P.a,{a:14,l:2,ry:PI});
+const L=2+(t>2?1:0);for(let l=0;l<L;l++)crystalShell(B,26+l*14,3.4+l*1.4,1.5,1.7+l*.3,l%2?P.b:P.a,l+1,2.2,true);
+for(let i=0;i<10;i++){const a=i/10*TAU,R0=10.5;add('shard:crystal',Math.cos(a)*R0,R(-.5,.5),Math.sin(a)*R0,1,1,3,i%2?P.a:P.b,{anim:'orbit',w:.35,ry:a+PI/2,a:5,l:L+1,tur:1});add('gem:glow',Math.cos(a+.31)*R0,0,Math.sin(a+.31)*R0,.4,.4,.4,P.g,{anim:'orbit',w:.35})}
+add('ring:glow',0,0,0,10.5,.6,10.5,P.g2,{anim:'spin',w:.2});add('ring:glow',0,0,0,8,.6,8,P.g2,{anim:'spin',w:-.3})}
+
+/* ---- 杂合体：同族零件随机拼装 ---- */
+function hybrid(B,t,P,f){const{add,R,r}=B,pk=a=>a[r()*a.length|0];const sz=R(.8,1.7),mirror=f==='m';
+if(f==='m'){add(pk(['mbody:alloy','block:alloy','tube:alloy','dodeca:metal']),0,0,0,sz,sz*.8,sz*1.1,P.b);add(pk(['prow:metal','mbody:metal','block:metal']),0,0,sz*1.7,sz*.6,sz*.5,sz*.7,P.a,{a:1,l:1})}
+else if(f==='b'){add('flesh:flesh',0,0,0,sz,sz*.8,sz,P.b);add(pk(['flesh:flesh','sac:flesh','scute:chitin']),R(-.3,.3),0,sz*1.5,sz*.65,sz*.6,sz*.65,P.a,{a:1,l:1})}
+else{add(pk(['gem:glow','dodeca:glow']),0,0,0,sz*.6,sz*.6,sz*.6,P.g2,{anim:'spin',w:2});add(pk(['shard:crystal','shard2:crystal']),0,0,sz*1.3,sz*.6,sz*.5,sz*R(1,1.6),P.b,{a:1,l:1})}
+const wing=pk(f==='m'?['wing:metal','spine:metal','rect:alloy','block:metal']:f==='b'?['mwing:membrane','claw:chitin','horn:chitin','leg:chitin']:['shard:crystal','shard2:crystal','gem:crystal']);
+const wn=1+(r()*3|0),wy=R(-.3,.4),ws=R(.7,1.2)*sz;
+for(let i=0;i<wn;i++)for(const s of[-1,1]){const z=sz*(.6-i*.9),c=i%2?P.a:P.b,x=s*sz*(1+(mirror?0:R(-.2,.3))),k=ws*(mirror?1:R(.65,1.3));
+if(wing==='wing:metal')add(s>0?'wing:metal':'wingL:metal',x*.7,wy,z,k*.7,k,k*.8,c,{a:1});
+else if(wing==='mwing:membrane')add(wing,x*.7,wy+.3,z,s*k*.7,1,k*.8,P.g2,{anim:'wing',ph:i});
+else if(wing==='leg:chitin')add(wing,x*.7,-.2,z,s*k,k,k,c,{anim:'leg',ph:i*2+(s>0?PI:0)});
+else if(f==='x')add(wing,x*1.3,wy,z,k*.4,k*.4,k*R(.7,1.3),c,{n:[s,R(-.2,.4),R(-.5,.8)],axis:'z',a:1,l:1,anim:r()<.3?'orbit':null,w:1.5});
+else add(wing,x*1.15,wy,z,s*k*.6,k*.7,k*.7,c,{ry:s*R(0,.5),a:1,l:1})}
+const L=1+Math.floor(t/2),pat=r()*3|0;
+for(let l=0;l<L;l++){if(f==='x'){crystalShell(B,8+l*5+pat*2,sz*(.9+l*.45),sz*.38,sz*.55,l%2?P.b:P.a,l+1,1,true);continue}
+const n=pat===0?3:pat===1?4:6;for(let i=0;i<n;i++){let x,z;if(pat===0){x=0;z=(1-i)*sz*.95}else if(pat===1){x=(i%2?1:-1)*sz*.55;z=(i<2?.5:-.6)*sz}else{const a=i/n*TAU;x=Math.cos(a)*sz*.8;z=Math.sin(a)*sz*.9}
+if(f==='m')add(pk(['rect:alloy','rect:metal','hex:alloy']),x,sz*.72+l*.3,z,sz*.55,sz*.8,sz*.55,l%2?P.b:P.a,{a:1,l:l+1});else add('scute:chitin',x+R(-.2,.2),sz*.7+l*.32,z,sz*R(.5,.9),sz*.9,sz*R(.5,.75),(i+l)%2?P.a:P.b,{a:1,l:l+1,rz:-x*.4,ry:R(-.3,.3)})}}
+if(f==='m')for(let i=0,n=1+(r()*3|0);i<n;i++){const x=(i-(n-1)/2)*sz*.7;add('tube:alloy',x,0,-sz*1.4,sz*.35,sz*.35,sz*.4,P.b);add('orb:glow',x,0,-sz*1.9,sz*.2,sz*.2,sz*.3,C('#58a8ff',3))}
+if(f==='b'){add('sac:glow',R(-.3,.3),0,-sz*1.3,sz*.45,sz*.4,sz*.6,P.g2,{a:.6,weak:1});add('orb:glow',sz*.3,sz*.4,sz*1.9,.16,.16,.16,P.g)}
+if(f==='m')add('orb:glow',0,sz*.45,sz*1.2,sz*.2,sz*.14,sz*.25,P.g)}
+
+/* ---- 建筑：地表 / 轨道要塞 ---- */
+function structure(B,t,P,f){const{add,R}=B;
+if(f==='m'){for(let i=0;i<4;i++)add(i%2?'hex:metal':'hex:alloy',0,-1.6+i*1.1,0,3.8-i*.6,2.2,3.8-i*.6,i%2?P.b:P.a,{a:4,l:i+1,ry:i*.26});
+for(let i=0;i<6;i++){const a=i/6*TAU;add('rect:alloy',Math.cos(a)*4.1,-.4,Math.sin(a)*4.1,1.7,2.4,1.2,P.a,{n:[Math.cos(a),.25,Math.sin(a)],tw:-a+PI/2,a:3,l:5});add('block:metal',Math.cos(a+.52)*3.8,0,Math.sin(a+.52)*3.8,.5,1.4,.5,P.b,{a:3,tur:1})}
+add('tube:alloy',0,3.4,0,.7,.7,1.6,P.b,{rx:PI/2});add('orb:glow',0,5.2,0,.6,.6,.6,P.g)}
+else if(f==='b'){add('flesh:flesh',0,-.5,0,3,3,2,P.b,{rx:PI/2});for(let i=0;i<24;i++){const a=i*2.4,y=-2+i*.22,rr=3.1-i*.05;add('scute:chitin',Math.cos(a)*rr,y,Math.sin(a)*rr,R(1,1.7),1.5,R(1.2,2),i%2?P.a:P.b,{n:[Math.cos(a),.55,Math.sin(a)],tw:R(-.4,.4),a:2,l:2})}
+for(let i=0;i<7;i++){const a=i/7*TAU;add('sac:glow',Math.cos(a)*2.3,R(1.6,3),Math.sin(a)*2.3,.75,.85,.75,P.g2,{a:2,weak:1,tur:1});add('horn:chitin',Math.cos(a)*3.6,.5,Math.sin(a)*3.6,2,2,2.4,P.a,{rx:-1,ry:Math.atan2(Math.cos(a),Math.sin(a)),a:2,l:3})}
+add('flesh:flesh',0,3,0,1.3,1,1.3,P.a,{a:4,l:1})}
+else{add('shard:crystal',0,0,0,2.4,2.4,4.4,P.a,{n:[0,1,0],axis:'z',a:10,l:1});for(let i=0;i<22;i++){const a=i*2.4,rr=R(2,4.6);add(i%2?'shard:crystal':'shard2:crystal',Math.cos(a)*rr,R(-2.4,0),Math.sin(a)*rr,R(.7,1.4),R(.7,1.4),R(1.4,3),i%3?P.a:P.b,{n:[Math.cos(a)*.55,1,Math.sin(a)*.55],axis:'z',a:2,l:2,tur:i<5?1:0})}
+add('ring:glow',0,2,0,5,1,5,P.g2,{anim:'spin',w:.7});add('gem:glow',0,6.4,0,.7,1.2,.7,P.g,{anim:'spin',w:2})}}
+
+const TYPES={
+m0:{f:'m',n:'刺针无人机',f_:mDrone,hp:14,spd:17,drone:1,d:'律令军最廉价的节点。两片刃翼，一只琥珀眼，永远成群结队、整齐划一。'},
+m1:{f:'m',n:'律卫战机',f_:mFighter,hp:90,ahp:26,spd:9,fire:1.7,d:'对称叠放的斜切装甲板，层数随代次增加。翼尖速射炮可单独击毁。'},
+m2:{f:'m',n:'方阵壁垒',f_:mHeavy,hp:420,ahp:48,spd:4,fire:2.4,d:'五面正交装甲，一层套一层。要凿穿它，就得把它一块一块拆开。'},
+m3:{f:'m',n:'律令母舰 · 方尖碑',f_:mCapital,hp:5200,ahp:95,spd:2.2,fire:.55,cap:1,d:'铸律星的移动要塞。八座炮塔、三层甲列、舰首冲角。顶部的棱镜反应堆是它的弱点。'},
+b0:{f:'b',n:'蜉虻幼体',f_:bDrone,hp:10,spd:19,drone:1,d:'左右翅膀从来不一样大。单只脆弱，潮水般扑来时遮天蔽日。'},
+b1:{f:'b',n:'镰颚猎手',f_:bFighter,hp:80,ahp:22,spd:11,fire:2,d:'几丁甲片歪斜重叠，一大一小两只镰钳。尾部毒囊是要害。'},
+b2:{f:'b',n:'万甲母虫',f_:bHeavy,hp:460,ahp:40,spd:4.2,fire:2.6,d:'鳞甲层层生长，像一座会爬的山丘。八足划动虚空。'},
+b3:{f:'b',n:'腐巢主母',f_:bCapital,hp:5600,ahp:80,spd:2,fire:.6,cap:1,d:'整个族群的子宫。侧腹的发光囊泡不断孕育幼体，九条尾索在真空中摆动。'},
+x0:{f:'x',n:'游离碎晶',f_:xDrone,hp:17,spd:14,drone:1,d:'一枚悬浮晶片与环绕它的卫星碎屑，受远处母体的谐振驱动。'},
+x1:{f:'x',n:'棱镜哨卫',f_:xFighter,hp:80,ahp:20,spd:7,fire:2.1,d:'晶簇向外生长，层层包住发光的思维核。外圈刃晶不停公转。'},
+x2:{f:'x',n:'晶垒球心',f_:xHeavy,hp:420,ahp:34,spd:3.4,fire:2.2,d:'近百根晶刺构成的多层球壳，八颗浮游棱镜为它射击。'},
+x3:{f:'x',n:'原初棱心',f_:xCapital,hp:5400,ahp:75,spd:1.8,fire:.5,cap:1,d:'据说是第一块会思考的石头。它不移动，是宇宙在绕着它移动。'},
+mh:{f:'m',n:'律令杂合体',hyb:1,hp:55,ahp:18,spd:11,fire:2.6,d:'战地工厂用库存零件随意拼成的机体，每一架都不一样，却依然保持对称。'},
+bh:{f:'b',n:'蚀潮变种',hyb:1,hp:50,ahp:16,spd:12,fire:2.8,d:'蚀潮吞食什么就长出什么。翅、钳、足、角随机组合，左右从不对称。'},
+xh:{f:'x',n:'棱族畸晶',hyb:1,hp:55,ahp:15,spd:9,fire:2.6,d:'生长失控的晶体，以任意角度接合出新的形态。'},
+mS:{f:'m',n:'铸造塔',str:1,hp:1400,ahp:60,spd:0,fire:1.6,d:'律令军在占领世界上竖起的兵工厂，不断下线新的无人机。'},
+bS:{f:'b',n:'腐化巢柱',str:1,hp:1500,ahp:50,spd:0,fire:1.9,d:'扎进地壳的活体高塔。打破囊泡，里面的幼体会跟着一起死。'},
+xS:{f:'x',n:'谐振晶碑',str:1,hp:1500,ahp:55,spd:0,fire:1.7,d:'将行星矿脉转化为棱族个体的结晶节点。'}};
+const bpCache={};
+function getBP(type,tier,variant=0){const key=type+':'+tier+':'+variant;let bp=bpCache[key];if(bp)return bp;const T=TYPES[type];
+const B=Builder(variant*977+tier*131+type.charCodeAt(0)*17+type.charCodeAt(1)),P=pal(T.f,tier);
+if(T.hyb)hybrid(B,tier,P,T.f);else if(T.str)structure(B,tier,P,T.f);else T.f_(B,tier,P);
+const sc=(T.drone?1+tier*.04:1+(tier-1)*.055)*(T.drone?1.05:1);
+let rad=0;for(const p of B.parts)if(p.anim!=='tail')rad=Math.max(rad,Math.hypot(p.p.x,p.p.z)+Math.max(Math.abs(p.s.x),Math.abs(p.s.z))*.5);
+return bpCache[key]={type,tier,T,parts:B.parts,scale:sc,rad:rad*sc,glow:P.g,hex:P.hex,col:P.a}}
+
+/* ---- 主角：噬甲体「缄瞳」 ---- */
+const EYE_DIR=V(0,.84,.54).normalize();
+const ICO12=(()=>{const p=new THREE.IcosahedronGeometry(1,0).attributes.position;return Array.from({length:p.count},(_,i)=>V().fromBufferAttribute(p,i).normalize())})();
+function playerBP(layerUp){const B=Builder(4242),{add,R}=B;
+const dark=C('#20242c'),bone=C('#d9d0bc'),iron=C('#6c727c'),rust=C('#a4582c'),teal=C('#4affe0',3),teal2=C('#4affe0',1.2),amber=C('#ffb050',3);
+add('ball:alloy',0,0,0,1.05,.9,1.15,dark);
+const e=EYE_DIR;add('ring:alloy',e.x*1.05,e.y*.98,e.z*1.12,.82,3,.82,bone,{n:[e.x,e.y,e.z]});add('ring:glow',e.x*1.14,e.y*1.06,e.z*1.21,.55,.7,.55,teal,{n:[e.x,e.y,e.z]});
+add('orb:alloy',e.x*.82,e.y*.82,e.z*.9,.52,.52,.52,C('#05070a'),{anim:'eye'});add('orb:glow',e.x*1.34,e.y*1.3,e.z*1.45,.17,.17,.17,amber,{anim:'eye'});
+const layers=2+Math.min(3,layerUp);
+for(let l=0;l<layers;l++){const det=l===0?1:l<3?2:3;const g=new THREE.IcosahedronGeometry(1,det),pos=g.attributes.position,vs=[],seen=new Set();
+for(let i=0;i<pos.count;i++){const v=V().fromBufferAttribute(pos,i);const k=v.toArray().map(x=>x.toFixed(3)).join();if(!seen.has(k)){seen.add(k);vs.push(v.normalize())}}
+const R0=1.42+l*.34;
+for(let i=0;i<vs.length;i++){const n=vs[i];if(n.dot(e)>(l===0?.77:.82-l*.012))continue;if(l===0&&n.y<-.6)continue;if(l>=2&&(n.y<-.45||(i*7+l*3)%(l+2)===0))continue;
+let near=null,nd=9;for(const m of vs){if(m===n)continue;const d=n.distanceTo(m);if(d<nd){nd=d;near=m}}
+const t=near.clone().sub(n);t.addScaledVector(n,-t.dot(n)).normalize().applyAxisAngle(n,PI/6);
+const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(t,n,t.clone().cross(n)));
+const bump=1+.09*Math.sin(n.x*4+n.z*3)+(l>0?R(-.025,.04):0);const hr=nd*R0*.6;
+const pent=ICO12.some(o=>o.distanceTo(n)<.02);
+const col=l===0?iron:((i*13+l*5)%11===0?rust:(i+l)%5===0?dark:bone);
+add(pent?'penta:alloy':'hex:'+(l%2?'alloy':'metal'),n.x*R0*bump*1.02,n.y*R0*bump*.82,n.z*R0*bump*1.16,hr,.82,hr,col,{q,a:1,l:l+1});
+if(l===1&&i<12&&n.dot(e)<.6)add('orb:glow',n.x*R0*1.16,n.y*R0*.96,n.z*R0*1.32,.11,.11,.11,teal)}}
+/* 三根弯颚：左、右、偏置背脊 */
+const jaw=(pts,sz,ph)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)));for(let i=0;i<7;i++){const u=i/6,p=curve.getPoint(u),tg=curve.getTangent(u),s=sz*(1-u*.6);
+const q=new THREE.Quaternion().setFromUnitVectors(V(0,0,1),tg);add('tube:alloy',p.x,p.y,p.z,s*.55,s*.55,s*.42,dark,{q});add('scute:'+(i%3===1?'metal':'alloy'),p.x,p.y+s*.3,p.z,s*.62,s*.95,s*.5,i%3===1?rust:bone,{q,a:1.3,l:layers});if(i%2===1)add('orb:glow',p.x,p.y+s*.62,p.z,s*.1,s*.1,s*.18,teal2)}
+const tip=curve.getPoint(1),tg=curve.getTangent(1);add('claw:alloy',tip.x+tg.x*.5,tip.y,tip.z+tg.z*.5,sz*.9,sz*.9,sz*.75,iron,{q:new THREE.Quaternion().setFromUnitVectors(V(0,0,1),tg)});add('orb:glow',tip.x+tg.x*1.2,tip.y,tip.z+tg.z*1.2,.2,.2,.2,teal)};
+const w=1+layerUp*.06;
+jaw([[1.9*w,0,-1],[3.5*w,.1,.4],[3.2*w,.15,2.4],[1.7,.1,4]],1.05,0);
+jaw([[-1.9*w,-.1,-.6],[-3*w,-.1,.8],[-2.6*w,0,2.3],[-1.2,0,3.1]],.86,2);
+jaw([[-.9,1.3*w,-1.3],[-2.4*w,1.7,-1.8],[-3.6*w,1,-.6],[-3.9*w,.3,.8]],.62,4);
+for(let i=0;i<5;i++){const a=(i-2);add('spine:metal',a*.42+.35,1.45+(2-Math.abs(a))*.22+layerUp*.2,-1.5-(2-Math.abs(a))*.15,.75,1,1.2+(2-Math.abs(a))*.35,i%2?iron:bone,{rx:.42,ry:PI+a*.22,a:.8,l:layers})}
+/* 神经尾索 */
+[[-1.3,-.2,1],[-.5,.3,1.35],[.35,-.1,1.15],[1.2,.2,.85],[.1,.6,.9]].forEach(([x,y,len],k)=>{for(let s=0;s<10;s++){add('gem:alloy',x*(1+s*.08),y,-1.7-s*.46*len-(layerUp*.25),.27-s*.018,.22-s*.015,.32,s%3===2?bone:dark,{anim:'tail',ph:k*1.3,seg:s,ry:s*.5})}
+add('orb:glow',x*1.8,y,-1.7-10*.46*len-(layerUp*.25),.13,.13,.22,k%2?teal:amber,{anim:'tail',ph:k*1.3,seg:10})});
+return{parts:B.parts,rad:2.2+layerUp*.3,scale:1}}
+
+/* ================= 粒子 / 光束 / 冲击波 ================= */
+function spriteTex(puff){return canvasTex(128,(g,s)=>{const rg=(x,y,r,a)=>{const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(255,255,255,${a})`);G.addColorStop(.4,`rgba(255,255,255,${a*.55})`);G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+if(!puff)rg(64,64,62,1);else for(let i=0;i<70;i++){const a=rand(TAU),d=rand(34);rg(64+Math.cos(a)*d,64+Math.sin(a)*d,rand(8,28),rand(.08,.4))}})}
+const softTex=spriteTex(false),puffTex=spriteTex(true);
+const pUni={uScale:{value:500}};
+class Particles{constructor(max,tex,blend){this.max=max;this.d=new Float32Array(max*16);this.head=0;const g=this.g=new THREE.BufferGeometry();
+const mk=(n,s)=>{const a=new THREE.BufferAttribute(new Float32Array(max*s),s);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a};this.p=mk('position',3);this.c=mk('col',4);this.s=mk('sz',2);
+const m=new THREE.ShaderMaterial({uniforms:{uScale:pUni.uScale,map:{value:tex}},transparent:true,depthWrite:false,blending:blend,
+vertexShader:`attribute vec4 col;attribute vec2 sz;uniform float uScale;varying vec4 vC;varying float vR;void main(){vC=col;vR=sz.y;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=sz.x*uScale/-mv.z;gl_Position=projectionMatrix*mv;}`,
+fragmentShader:`uniform sampler2D map;varying vec4 vC;varying float vR;void main(){vec2 p=gl_PointCoord-.5;float c=cos(vR),s=sin(vR);p=mat2(c,-s,s,c)*p+.5;float a=texture2D(map,p).a*vC.a;if(a<.004)discard;gl_FragColor=vec4(vC.rgb,a);}`});
+const pts=this.pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=blend===THREE.NormalBlending?2:3;scene.add(pts);this.live=0}
+/* x y z vx vy vz life max s0 s1 r g b a drag grav */
+emit(x,y,z,vx,vy,vz,life,s0,s1,r,g,b,a=1,drag=1.5,grav=0){const o=this.head*16,d=this.d;this.head=(this.head+1)%this.max;d[o]=x;d[o+1]=y;d[o+2]=z;d[o+3]=vx;d[o+4]=vy;d[o+5]=vz;d[o+6]=life;d[o+7]=life;d[o+8]=s0;d[o+9]=s1;d[o+10]=r;d[o+11]=g;d[o+12]=b;d[o+13]=a;d[o+14]=drag;d[o+15]=grav}
+update(dt){const d=this.d,p=this.p.array,c=this.c.array,s=this.s.array;let n=0;for(let i=0;i<this.max;i++){const o=i*16;if(d[o+6]<=0)continue;d[o+6]-=dt;if(d[o+6]<=0)continue;const k=Math.max(0,1-d[o+14]*dt);d[o+3]*=k;d[o+4]=d[o+4]*k+d[o+15]*dt;d[o+5]*=k;d[o]+=d[o+3]*dt;d[o+1]+=d[o+4]*dt;d[o+2]+=d[o+5]*dt;
+const u=d[o+6]/d[o+7],t=1-u;p[n*3]=d[o];p[n*3+1]=d[o+1];p[n*3+2]=d[o+2];c[n*4]=d[o+10];c[n*4+1]=d[o+11];c[n*4+2]=d[o+12];c[n*4+3]=d[o+13]*Math.min(1,u*1.8)*Math.min(1,t*14+.25);s[n*2]=d[o+8]+(d[o+9]-d[o+8])*(1-u*u);s[n*2+1]=(i%13)*.48+t*(i%2?1:-1);n++}
+this.live=n;this.g.setDrawRange(0,n);for(const a of[this.p,this.c,this.s]){a.clearUpdateRanges();a.addUpdateRange(0,Math.max(1,n)*a.itemSize);a.needsUpdate=true}}
+clear(){this.d.fill(0)}}
+const fxGlow=new Particles(5000,softTex,THREE.AdditiveBlending),fxFire=new Particles(3500,puffTex,THREE.AdditiveBlending),fxSmoke=new Particles(2600,puffTex,THREE.NormalBlending);
+GEO.unit=new THREE.BoxGeometry(1,1,1);
+MAT.beam=new THREE.MeshBasicMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+const beams=POOLS['unit:beam']=new Pool(GEO.unit,MAT.beam,11000);beams.mesh.castShadow=beams.mesh.receiveShadow=false;
+const Z1=V(0,0,1),sQ=new THREE.Quaternion(),sM=new THREE.Matrix4(),sP=V(),sS=V(),sD=V();
+function streak(ax,ay,az,bx,by,bz,w,r,g,b){sD.set(bx-ax,by-ay,bz-az);const l=sD.length();if(l<.001)return;sD.divideScalar(l);sQ.setFromUnitVectors(Z1,sD);sM.compose(sP.set((ax+bx)/2,(ay+by)/2,(az+bz)/2),sQ,sS.set(w,w,l));beams.add(sM,r,g,b)}
+function put(key,x,y,z,sx,sy,sz,c,rx=0,ry=0,rz=0){tmpE.set(rx,ry,rz,'YXZ');sQ.setFromEuler(tmpE);sM.compose(sP.set(x,y,z),sQ,sS.set(sx,sy,sz));pool(key).add(sM,c[0],c[1],c[2])}
+const waves=[];const waveGeo=new THREE.PlaneGeometry(2,2).rotateX(-PI/2);
+for(let i=0;i<18;i++){const m=new THREE.ShaderMaterial({uniforms:{a:{value:0},c:{value:V()}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+vertexShader:`varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform float a;uniform vec3 c;varying vec2 v;void main(){float r=length(v)*2.;float k=smoothstep(.55,.93,r)*smoothstep(1.,.93,r);gl_FragColor=vec4(c,(k+smoothstep(1.,0.,r)*.06)*a);}`});
+const w=new THREE.Mesh(waveGeo,m);w.visible=false;w.renderOrder=4;scene.add(w);waves.push({m:w,t:0,dur:1,r:1})}
+let wvI=0;function wave(x,y,z,r,col,dur=.6){const w=waves[wvI++%waves.length];w.t=0;w.dur=dur;w.r=r;w.m.position.set(x,y,z);w.m.material.uniforms.c.value.set(...col);w.m.visible=true}
+const sparks=[];
+let shake=0,slowT=0,flashA=0,hurtA=0,heat=0,warpFx=0,T=0;
+function addShake(a){shake=Math.min(2.2,shake+a*CFG.shake)}
+function whiteFlash(a){if(!CFG.reduceFlash)flashA=Math.max(flashA,a)}
+function sparkBurst(x,y,z,n,spd,col){n=Math.ceil(n*CFG.particles);for(let i=0;i<n&&sparks.length<1400;i++){const u=rand(-1,1),a=rand(TAU),q=Math.sqrt(1-u*u),v=spd*rand(.3,1);sparks.push({x,y,z,vx:q*Math.cos(a)*v,vy:u*v*.7,vz:q*Math.sin(a)*v,life:rand(.2,.75),c:col})}}
+const N_=n=>Math.max(1,Math.round(n*CFG.particles));
+function explode(x,y,z,size,gc,quiet){const air=envMode==='surface';
+fxGlow.emit(x,y,z,0,0,0,.13,size*5,size*7,2,1.3,.8,.7);fxGlow.emit(x,y,z,0,0,0,.42,size*3,size*5,1.2,.45,.12,.38);
+for(let i=0,n=N_(4+size*5);i<n;i++){const a=rand(TAU),v=rand(.5,4)*size;fxFire.emit(x+rand(-.4,.4)*size,y+rand(-.4,.4)*size,z+rand(-.4,.4)*size,Math.cos(a)*v,rand(-1,2)*size*.6,Math.sin(a)*v,rand(.25,.75)+size*.08,size*rand(.7,1.4),size*rand(2,3.4),rand(2,3.6),rand(.6,1.5),rand(.08,.3),.85,3)}
+for(let i=0,n=N_(1+size*2.5);i<n;i++){const a=rand(TAU),v=rand(.5,3)*size,k=rand(.025,.09);fxSmoke.emit(x+Math.cos(a)*size*.5,y,z+Math.sin(a)*size*.5,Math.cos(a)*v,air?rand(1,4):rand(-1,1),Math.sin(a)*v+(air?4:0),rand(.8,1.6)+size*.25,size*1.2,size*rand(2.6,4.2),k*1.2,k,k*.9,.62,1.6)}
+if(gc)for(let i=0,n=N_(size*4);i<n;i++){const a=rand(TAU),v=rand(3,12)*Math.sqrt(size);fxGlow.emit(x,y,z,Math.cos(a)*v,rand(-4,4),Math.sin(a)*v,rand(.3,.9),.55,.08,gc[0],gc[1],gc[2],1,2.4,air?-9:0)}
+sparkBurst(x,y,z,6+size*9,18+size*9,[4,2,.7]);
+if(size>1.3){wave(x,y,z,size*7,[1.2,.7,.4],.45+size*.07);lightFlash(x,y,z,0xff8a3a,Math.min(360,size*65))}
+if(size>2.5){whiteFlash(Math.min(.5,size*.07));addShake(size*.22);buzz(30)}else addShake(size*.06);
+if(!quiet)snd('boom',Math.min(size,5))}
+
+/* ================= 残骸与吸收 ================= */
+const debris=[];
+const dP=V(),dQ=new THREE.Quaternion(),dS=V();
+function addDebris(key,mx,c,vx,vy,vz,salv,fac){if(debris.length>=CFG.debrisMax){const i=Math.random()*debris.length|0;if(debris[i].salv)return;debris[i]=debris[debris.length-1];debris.pop()}
+mx.decompose(dP,dQ,dS);debris.push({k:key,p:dP.clone(),q:dQ.clone(),s:dS.clone(),vx,vy,vz,a:V(rand(-1,1),rand(-1,1),rand(-1,1)).normalize(),w:rand(2,9),c,life:CFG.debrisLife*rand(.6,1.3)+(salv?5:0),salv,fac,age:0})}
+function updateDebris(dt){const air=envMode==='surface';
+for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.age+=dt;d.life-=dt;let remove=d.life<=0;
+if(d.salv&&d.age>.55&&P.dead<=0){const dx=P.x-d.p.x,dy=-d.p.y,dz=P.z-d.p.z,l=Math.hypot(dx,dy,dz);const mr=13+S.h.magnet*4;
+if(l<mr){const pull=(mr-l)/mr*130+40;d.vx+=dx/l*pull*dt;d.vy+=dy/l*pull*dt;d.vz+=dz/l*pull*dt;d.vx*=1-3*dt;d.vy*=1-3*dt;d.vz*=1-3*dt;d.life=Math.max(d.life,1);if(Math.random()<.25)fxGlow.emit(d.p.x,d.p.y,d.p.z,0,0,0,.25,.7,.1,.3,1.8,1.5,.7);
+if(l<2.6){absorb(d);remove=true}}else{d.vx*=1-.9*dt;d.vy=d.vy*(1-2*dt)-d.p.y*1.5*dt;d.vz=d.vz*(1-.9*dt)+2.5*dt}}
+else if(air){d.vy-=24*dt;d.vx*=1-.4*dt;d.vz=d.vz*(1-.4*dt)+6*dt;if(d.p.y<groundH(d.p.x,d.p.z)){if(Math.random()<.35){const y=groundH(d.p.x,d.p.z);fxSmoke.emit(d.p.x,y+1,d.p.z,0,2,scrollSpd(),1.2,1,4,.09,.08,.07,.5,0)}remove=true}}
+else{d.vx*=1-.25*dt;d.vy*=1-.25*dt;d.vz=d.vz*(1-.25*dt)+1.2*dt}
+d.p.x+=d.vx*dt;d.p.y+=d.vy*dt;d.p.z+=d.vz*dt;tmpQ.setFromAxisAngle(d.a,d.w*dt);d.q.premultiply(tmpQ);
+if(d.age<1.4&&d.s.x>.8&&Math.random()<dt*9*CFG.particles){fxSmoke.emit(d.p.x,d.p.y,d.p.z,0,air?1:0,air?6:0,.7,.5,1.8,.05,.045,.04,.45,1);fxGlow.emit(d.p.x,d.p.y,d.p.z,0,0,0,.2,.8,.1,3,1,.2,.8)}
+if(remove){debris[i]=debris[debris.length-1];debris.pop()}}}
+function drawDebris(){for(const d of debris){const f=Math.min(1,d.life*1.6);sM.compose(d.p,d.q,sS.copy(d.s).multiplyScalar(f));const hot=Math.max(0,1-d.age*1.4),gk=d.k.endsWith(':glow')?Math.max(.15,1-d.age*.7):1,sv=d.salv&&d.age>.5?1.35+Math.sin(T*8+d.a.x*9)*.35:1;
+pool(d.k).add(sM,d.c[0]*gk*sv+hot*.9,d.c[1]*gk*sv+hot*.3,d.c[2]*gk*sv+hot*.05)}}
+const RES_OF={m:'m',b:'c',x:'x'};
+function absorb(d){const r=RES_OF[d.fac];if(r)S.res[r]+=2;snd('pick');
+fxGlow.emit(P.x,.5,P.z,0,0,0,.2,4,6,.2,1.4,1.2,.5);P.core=Math.min(P.coreMax,P.core+P.coreMax*.004);
+const cap=24+S.h.graft*12;if(P.grafts.length>=cap||d.k.endsWith(':glow')){const g=pick(P.grafts);if(g)g.hp=Math.min(g.max,g.hp+g.max*.4);return}
+if(d.k.startsWith('leg')||d.k.startsWith('mwing'))return;
+let n;do{n=V(rand(-1,1),rand(-.25,1),rand(-1,1)).normalize()}while(n.dot(EYE_DIR)>.75);
+const R0=2.1+Math.min(3,S.h.layer)*.33+rand(.05,.55),m=Math.max(d.s.x,d.s.y,d.s.z),k=m>.85?.85/m:Math.max(.8,.4/m);
+const q=new THREE.Quaternion().setFromUnitVectors(d.k.startsWith('shard')?Z1:UP,n).multiply(tmpQ.setFromAxisAngle(UP,rand(TAU)));
+const p=V(n.x*R0*1.05,n.y*R0*.8,n.z*R0*1.12),s=d.s.clone().multiplyScalar(k);const max=22*(1+S.h.plate*.3);
+P.grafts.push({k:d.k,m:new THREE.Matrix4().compose(p,q,s),p,c:[d.c[0]*.72,d.c[1]*.7,d.c[2]*.68],hp:max,max,flash:1,grow:0})}
+
+/* ================= 单位 ================= */
+let units=[],shots=[],missiles=[],bullets=[],portals=[],holes=[],shells=[],lances=[],arcsFx=[],fires=[];
+let uid=1,ally=null,boundX=30,zTop=-45,zBot=28,boss=null;
+const FAC={m:{n:'律令军',c:'#ffa040'},b:{n:'蚀潮',c:'#b8e25c'},x:{n:'棱族',c:'#93d4ff'}};
+function allied(a,b){return a===b||(ally&&a!=='p'&&b!=='p'&&ally.includes(a)&&ally.includes(b))}
+function spawnUnit(type,tier,x,z,opt={}){const def=TYPES[type];const variant=def.hyb?irand(0,7):0;const bp=getBP(type,tier,variant),T_=bp.T;
+const lv=(1+(threat()-1)*.16*CFG.growth)*CFG.enemyHp;const n=bp.parts.length;
+const u={id:uid++,type,bp,T:T_,fac:T_.f,tier,x,y:0,z,vx:0,vz:0,yaw:0,roll:0,scale:bp.scale,rad:bp.rad,core:T_.hp*lv,coreMax:T_.hp*lv,hp:new Float32Array(n),max:new Float32Array(n),flash:new Float32Array(n),armor:0,armorMax:0,t:rand(10),arrive:0,arrDur:0,tgt:null,retarget:0,fireT:rand(1,3),dead:false,dying:0,fall:0,vy:0,side:Math.random()<.5?-1:1,orb:rand(TAU),orbR:rand(5,16)};
+for(let i=0;i<n;i++){const p=bp.parts[i];if(p.hpK){u.hp[i]=u.max[i]=p.hpK*(T_.ahp||12)*lv;u.armorMax++}}u.armor=u.armorMax;
+if(T_.cap||T_.str)u.yaw=0;
+if(!T_.drone&&!T_.str&&!opt.instant){u.arrDur=u.arrive=u.fac==='m'?1.1:u.fac==='b'?1.7:1.8;u.destX=x;u.destZ=z;u.yaw=Math.atan2(P.x-x,P.z-z);
+if(u.fac==='b'){wave(x,-2,z,u.rad*2.4,[1.2,.1,.35],1.4)}if(u.fac!=='m'||u.rad>3)snd('warp')}
+units.push(u);S.codex[type]=1;return u}
+const unitM=new THREE.Matrix4(),partM=new THREE.Matrix4(),worldM=new THREE.Matrix4(),uQ=new THREE.Quaternion(),aQ=new THREE.Quaternion(),uP=V(),uS=V(),aP=V(),eyeOff=V();
+function unitMatrix(u){tmpE.set(u.pitch||0,u.yaw,u.roll,'YXZ');uQ.setFromEuler(tmpE);let s=u.scale,sz=s,y=u.y;
+if(u.arrive>0){const k=1-u.arrive/u.arrDur;if(u.fac==='m'){const st=1+Math.pow(1-k,2)*7;sz=s*st;s*=Math.min(1,.25+k)}else if(u.fac==='b'){s*=.15+.85*k*k*(3-2*k);sz=s;y=u.y-(1-k)*14}}
+else if(u.T.drone&&u.t0<.3){s*=.2+u.t0/.3*.8;sz=s}
+return unitM.compose(uP.set(u.x,y,u.z),uQ,uS.set(s,s,sz))}
+function localMatrix(p,t,asm){if(!p.anim&&!asm)return p.m;aQ.copy(p.q);aP.copy(p.p);
+if(p.anim==='wing')aQ.multiply(tmpQ.setFromAxisAngle(Z1,Math.sin(t*36+p.ph)*.55));
+else if(p.anim==='leg')aQ.premultiply(tmpQ.setFromAxisAngle(UP,Math.sin(t*8+p.ph)*.3));
+else if(p.anim==='orbit'){tmpQ.setFromAxisAngle(UP,t*p.w);aP.applyQuaternion(tmpQ);aQ.premultiply(tmpQ)}
+else if(p.anim==='spin')aQ.multiply(tmpQ.setFromAxisAngle(UP,t*p.w));
+else if(p.anim==='tail'){aP.x+=Math.sin(t*3.4-p.seg*.55+p.ph)*p.seg*.1;aP.y+=Math.cos(t*2.6-p.seg*.5+p.ph)*p.seg*.05}
+else if(p.anim==='eye')aP.add(eyeOff);
+if(asm){const e=asm*asm;aP.multiplyScalar(1+e*3.5);aP.y+=Math.sin(p.ph*3)*e*5;aQ.multiply(tmpQ.setFromAxisAngle(Z1,e*p.ph*2))}
+return partM.compose(aP,aQ,p.s)}
+function drawUnit(u){
+/* 地表建筑：支柱一直扎进地面 */
+if(u.T.str&&envMode==='surface'){const gy=groundH(u.x,u.z)-2,h=-gy-1.5,c=u.bp.col;put('tube:alloy',u.x,gy+h/2,u.z,2.6,2.6,h/2,[c[0]*.45,c[1]*.45,c[2]*.45],PI/2);
+for(let i=1;i<6;i++)put(u.fac==='m'?'hex:metal':u.fac==='b'?'flesh:flesh':'shard:crystal',u.x,gy+h*i/6,u.z,2.2,2.2,2.2,[c[0]*.6,c[1]*.6,c[2]*.6],u.fac==='x'?-PI/2+.3:0,i*1.7)}
+const M=unitMatrix(u),ps=u.bp.parts,asm=u.arrive>0&&u.fac==='x'?u.arrive/u.arrDur:0,t=u.t;
+for(let i=0;i<ps.length;i++){const p=ps[i];if(p.hpK&&u.hp[i]<=0)continue;worldM.multiplyMatrices(M,localMatrix(p,t,asm));const c=p.c;let k=1,add=u.flash[i];
+if(p.hpK)k=.42+.58*u.hp[i]/u.max[i];if(p.weak)k*=1+Math.sin(T*5+i)*.35;if(asm)add+=asm*.5;
+pool(p.k).add(worldM,c[0]*k+add,c[1]*k+add*.8,c[2]*k+add*.6)}
+if(u.arrive>0){if(u.fac==='m'){const k=u.arrive/u.arrDur;for(let i=-2;i<=2;i++){const ox=i*u.rad*.3,dx=Math.sin(u.yaw),dz=Math.cos(u.yaw);streak(u.x+ox,u.y,u.z,u.x+ox-dx*k*60,u.y,u.z-dz*k*60,.12,.6*k,1.6*k,3*k)}}
+else if(u.fac==='x'){const k=u.arrive/u.arrDur;for(let i=0;i<10;i++){const a=i*.628+T,r0=u.rad*(1+k*4),r1=u.rad*(1+k*2.5);streak(u.x+Math.cos(a)*r0,Math.sin(i*3)*4*k,u.z+Math.sin(a)*r0,u.x+Math.cos(a)*r1,Math.sin(i*3)*2*k,u.z+Math.sin(a)*r1,.14,u.bp.glow[0]*.6,u.bp.glow[1]*.6,u.bp.glow[2]*.6)}}
+else if(Math.random()<.8){const a=rand(TAU),r=u.rad*rand(.7,1.6);fxSmoke.emit(u.x+Math.cos(a)*r,-3,u.z+Math.sin(a)*r,-Math.cos(a)*3,1,-Math.sin(a)*3,.9,2,4,.09,.008,.03,.8,.5);fxGlow.emit(u.x+Math.cos(a)*r,-1,u.z+Math.sin(a)*r,-Math.sin(a)*8,0,Math.cos(a)*8,.4,1.2,.2,2,.2,.6,1,1)}}}
+
+/* 空间网格 */
+const grid=new Map();let bigs=[];const CELL=5;
+function buildGrid(){grid.clear();bigs=[];for(const u of units){if(u.dead)continue;if(u.rad>3){bigs.push(u);continue}const k=(Math.floor(u.x/CELL)+200)*1000+Math.floor(u.z/CELL)+200;let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(u)}}
+function forNear(x,z,r,cb){const R=r+3,x0=Math.floor((x-R)/CELL),x1=Math.floor((x+R)/CELL),z0=Math.floor((z-R)/CELL),z1=Math.floor((z+R)/CELL);
+for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const a=grid.get((i+200)*1000+j+200);if(a)for(const u of a){if(u.dead)continue;const dx=u.x-x,dz=u.z-z,q=r+u.rad*.75;if(dx*dx+dz*dz<q*q&&cb(u)===true)return true}}
+for(const u of bigs){if(u.dead)continue;const dx=u.x-x,dz=u.z-z,q=r+u.rad*.82;if(dx*dx+dz*dz<q*q&&cb(u)===true)return true}return false}
+
+function hitUnit(u,hx,hz,dmg,src){if(u.dead||u.fall||u.dying>0||u.arrive>u.arrDur*.35)return;
+const dx=hx-u.x,dz=hz-u.z,c=Math.cos(u.yaw),s=Math.sin(u.yaw),lx=(dx*c-dz*s)/u.scale,lz=(dx*s+dz*c)/u.scale;
+const ps=u.bp.parts;let bi=-1,bd=1e9,raw=0;
+if(u.armor>0)for(let i=0;i<ps.length;i++){const p=ps[i];if(!p.hpK||u.hp[i]<=0)continue;const ax=p.p.x-lx,az=p.p.z-lz,d=ax*ax+az*az,e=d-p.l*.8-p.p.y*.15;if(e<bd){bd=e;bi=i;raw=d}}
+if(bi>=0){const p=ps[bi],reach=1.3+Math.max(p.s.x,p.s.z);
+if(raw<reach*reach){u.hp[bi]-=dmg;u.flash[bi]=CFG.reduceFlash?.15:.7;if(!u.T.drone)u.core-=dmg*.06;if(u.hp[bi]<=0)breakPart(u,bi,hx,hz)}else u.core-=dmg}
+else{u.core-=dmg;if(u.armorMax===0||u.T.drone){}else if(ps.length)u.flash[0]=.4}
+if(u.core<=0&&!u.dead)killUnit(u,src)}
+function breakPart(u,i,hx,hz){const p=u.bp.parts[i];u.hp[i]=0;u.armor--;const M=unitMatrix(u);worldM.multiplyMatrices(M,localMatrix(p,u.t,0));
+const e=worldM.elements,px=e[12],py=e[13],pz=e[14];let vx=px-u.x,vz=pz-u.z;const l=Math.hypot(vx,vz)||1;const sp=rand(5,13);
+addDebris(p.k,worldM,[p.c[0]*.7,p.c[1]*.7,p.c[2]*.7],vx/l*sp+rand(-3,3),rand(-1,7),vz/l*sp+rand(-3,3),Math.random()<.24,u.fac);
+sparkBurst(px,py,pz,7,22,u.fac==='b'?[1.6,3,.4]:u.fac==='x'?[1,2.6,3.5]:[4,2.2,.6]);fxGlow.emit(px,py,pz,0,0,0,.12,3,4,2,1.2,.6,.8);
+if(u.fac==='b')for(let k=0;k<N_(4);k++)fxSmoke.emit(px,py,pz,rand(-5,5),rand(-2,4),rand(-5,5),.7,.5,2,.06,.14,.01,.8,2);
+snd('crack');if(p.tur||p.weak)explode(px,py,pz,p.weak?1.6:1,u.bp.glow);
+if(p.weak){u.core-=u.coreMax*(u.T.cap?.045:.1)}}
+function shedAll(u,power){const M=unitMatrix(u).clone(),ps=u.bp.parts;const drone=u.T.drone;
+for(let i=0;i<ps.length;i++){const p=ps[i];if(p.hpK&&u.hp[i]<=0)continue;if(ps.length>60&&Math.random()<.45&&!p.hpK)continue;
+worldM.multiplyMatrices(M,localMatrix(p,u.t,0));const e=worldM.elements;let vx=e[12]-u.x,vy=e[13]-u.y,vz=e[14]-u.z;const l=Math.hypot(vx,vy,vz)||1,sp=rand(4,power);
+addDebris(p.k,worldM,[p.c[0]*.55,p.c[1]*.55,p.c[2]*.55],vx/l*sp+u.vx*.5+rand(-3,3),vy/l*sp+rand(-2,6),vz/l*sp+u.vz*.5+rand(-3,3),p.hpK>0&&Math.random()<(drone?.09:.22),u.fac)}}
+function killUnit(u,src){if(u.dying>0||u.dead||u.fall)return;u.core=0;u.srcKill=src;reward(u,src);
+if(u.T.cap){u.dying=u.dyDur=3;snd('alarm');slowT=Math.max(slowT,1.2)}else if(u.rad>3.2&&!u.T.str){u.dying=u.dyDur=.75}else if(u.T.str){u.dying=u.dyDur=1.2}else finalExplode(u)}
+function finalExplode(u){if(u.dead)return;const size=u.T.drone?.55:clamp(u.rad*.55,1,6);
+if(envMode==='surface'&&!u.T.drone&&!u.T.str&&!u.fall&&!u.T.cap&&Math.random()<.85){u.fall=1;u.dying=0;u.vy=2;explode(u.x,u.y,u.z,size*.7,u.bp.glow);return}
+u.dead=true;shedAll(u,u.T.cap?34:u.T.drone?11:19);
+if(u.T.drone){explode(u.x,u.y,u.z,size,u.bp.glow,Math.random()<.5)}else{explode(u.x,u.y,u.z,size,u.bp.glow);for(let i=0;i<Math.min(6,size*1.5|0);i++)explode(u.x+rand(-u.rad,u.rad),rand(-1,2),u.z+rand(-u.rad,u.rad),size*.45,null,true)}
+if(u.T.cap){wave(u.x,0,u.z,55,[2,1.2,.8],1.3);wave(u.x,2,u.z,34,u.bp.glow,1);whiteFlash(.85);addShake(2);slowT=1.4;buzz(200);
+for(let i=0;i<60;i++){const a=rand(TAU),v=rand(8,30);fxGlow.emit(u.x,0,u.z,Math.cos(a)*v,rand(-8,8),Math.sin(a)*v,rand(.6,1.8),1.4,.1,u.bp.glow[0],u.bp.glow[1],u.bp.glow[2],1,1.2)}onBossDead(u)}}
+function reward(u,src){if(src!=='p')return;S.kills++;const r=RES_OF[u.fac];const v=u.T.drone?.5:u.coreMax/(u.T.cap?14:30)/Math.max(1,Math.sqrt(CFG.enemyHp*(1+(threat()-1)*.16*CFG.growth)))*(1+threat()*.08);S.res[r]+=v;
+if(!u.T.cap)addControl(u.T.drone?.22:u.T.str?6:u.rad>3.2?3:1.2)}
+
+/* ================= 传送门（迁移手段） ================= */
+function openPortal(fac,x,z,count,tier,type){portals.push({fac,x,y:0,z,t:0,dur:1.2+count/22,left:count,acc:0,type:type||fac+'0',tier,R:3.2+Math.min(3,count/30)});snd('warp');wave(x,0,z,11,fac==='m'?[.4,1,2.4]:fac==='b'?[1.4,.1,.4]:[.4,1.8,2],.9)}
+function updatePortals(dt){for(let i=portals.length-1;i>=0;i--){const o=portals[i];o.t+=dt;o.z+=(envMode==='surface'?3:1)*dt;
+if(o.t>.6&&o.left>0){o.acc+=dt*26*CFG.pace;while(o.acc>=1&&o.left>0){o.acc--;o.left--;if(droneCount>=CFG.swarmCap)continue;const a=rand(TAU);const u=spawnUnit(o.type,o.tier,o.x+Math.cos(a)*o.R*.5,o.z+Math.sin(a)*o.R*.5);u.t0=0;u.vx=Math.cos(a)*13;u.vz=Math.sin(a)*13+6;droneCount++}}
+if(o.t>o.dur&&o.left<=0){o.dur=Math.min(o.dur,o.t);if(o.t>o.dur+.5)portals.splice(i,1)}}}
+function drawPortals(){for(const o of portals){const k=Math.min(1,o.t/.6)*(o.left<=0&&o.t>o.dur?Math.max(0,1-(o.t-o.dur)*2):1),R=o.R*k,tier=o.tier,pl=pal(o.fac,tier);if(k<=0)continue;
+if(o.fac==='m'){for(let i=0;i<14;i++){const a=i/14*TAU+T*.5;put('rect:alloy',o.x+Math.cos(a)*R*1.12,0,o.z+Math.sin(a)*R*1.12,R*.22,k*1.4,R*.18,pl.b,0,-a-PI/2,0);put('rect:metal',o.x+Math.cos(a)*R*1.25,.4,o.z+Math.sin(a)*R*1.25,R*.14,k,R*.1,pl.a,0,-a-PI/2,0);
+const a2=a+TAU/14;streak(o.x+Math.cos(a)*R,.3,o.z+Math.sin(a)*R,o.x+Math.cos(a2)*R,.3,o.z+Math.sin(a2)*R,.16,.5,1.4,3)}
+for(let i=0;i<5;i++){const a=rand(TAU),a2=a+rand(1.5,4);streak(o.x+Math.cos(a)*R,0,o.z+Math.sin(a)*R,o.x+Math.cos(a2)*R*.4,0,o.z+Math.sin(a2)*R*.4,.05,.3,.8,2)}}
+else if(o.fac==='b'){for(let i=0;i<13;i++){const a=i/13*TAU-T*.7+Math.sin(i*7)*.2,len=R*(.34+(i%3)*.12);put('horn:chitin',o.x+Math.cos(a)*R,Math.sin(i*3+T*3)*.4,o.z+Math.sin(a)*R,len,len,len,i%2?pl.a:pl.b,0,-a-PI/2+.9,0);put('flesh:flesh',o.x+Math.cos(a)*R*1.05,-.8,o.z+Math.sin(a)*R*1.05,R*.22,R*.22,R*.26,pl.b,0,-a,0)}}
+else{for(let i=0;i<11;i++){const a=i/11*TAU+T*.9,y=Math.sin(i*2+T*2)*.8;put(i%2?'shard:crystal':'shard2:crystal',o.x+Math.cos(a)*R*1.1,y,o.z+Math.sin(a)*R*1.1,R*.18,R*.18,R*(.28+(i%3)*.1),i%2?pl.a:pl.b,0,-a,0);const a2=a+TAU*4/11;streak(o.x+Math.cos(a)*R,y,o.z+Math.sin(a)*R,o.x+Math.cos(a2)*R,0,o.z+Math.sin(a2)*R,.045,pl.g[0]*.35,pl.g[1]*.35,pl.g[2]*.35)}}
+if(Math.random()<.9){const a=rand(TAU);fxGlow.emit(o.x+Math.cos(a)*R,0,o.z+Math.sin(a)*R,-Math.cos(a)*R*2,0,-Math.sin(a)*R*2,.45,1.4,.2,pl.g[0],pl.g[1],pl.g[2],.9,0)}
+fxGlow.emit(o.x,-.5,o.z,0,0,0,.09,R*2.6,R*2.6,pl.g2[0]*.3,pl.g2[1]*.3,pl.g2[2]*.3,.5)}}
+
+/* ================= 敌方 AI ================= */
+let droneCount=0;
+function chooseTarget(u){let best=P.dead>0?null:P,bd=P.dead>0?1e9:(P.x-u.x)**2+(P.z-u.z)**2;
+if(CFG.war&&units.length>1){bd*=.75;for(let k=0;k<10;k++){const o=units[Math.random()*units.length|0];if(!o||o===u||o.dead||o.fall||o.dying>0||allied(u.fac,o.fac))continue;const d=(o.x-u.x)**2+(o.z-u.z)**2;if(d<bd){bd=d;best=o}}}return best}
+function eDmg(b){return b*CFG.enemyDmg*(1+(threat()-1)*.09*CFG.growth)}
+function addShot(x,z,a,spd,dmg,fac,kind,home){if(shots.length<900)shots.push({x,z,vx:Math.sin(a)*spd,vz:Math.cos(a)*spd,dmg,fac,kind,life:4.5,home:home||0})}
+function enemyFire(u,tg){const a=Math.atan2(tg.x-u.x,tg.z-u.z),f=u.fac,ps=u.bp.parts;
+if(u.T.cap||u.T.str||u.rad>3.2){let n=0;const M=unitMatrix(u);for(let i=0;i<ps.length&&n<(u.T.cap?8:4);i++){const p=ps[i];if(!p.tur||(p.hpK&&u.hp[i]<=0)||p.k.endsWith(':glow')||Math.random()<.45)continue;worldM.multiplyMatrices(M,localMatrix(p,u.t,0));const e=worldM.elements,a2=Math.atan2(tg.x-e[12],tg.z-e[14]);n++;
+if(f==='m')for(let k=0;k<3;k++)addShot(e[12]-Math.sin(a2)*k*1.4,e[14]-Math.cos(a2)*k*1.4,a2,30,eDmg(7),f,0);else if(f==='b')addShot(e[12],e[14],a2+rand(-.3,.3),17,eDmg(11),f,1,1.1);else for(let k=-1;k<=1;k++)addShot(e[12],e[14],a2+k*.13,23,eDmg(8),f,2);
+fxGlow.emit(e[12],1,e[14],0,0,0,.1,2.4,3,u.bp.glow[0],u.bp.glow[1],u.bp.glow[2],.8)}
+u.volley=(u.volley||0)+1;if(u.T.cap&&u.volley%5===0){const m=26;for(let k=0;k<m;k++)addShot(u.x,u.z,k/m*TAU+u.volley*.11,14,eDmg(9),f,f==='m'?0:f==='b'?1:2);wave(u.x,0,u.z,u.rad*2,u.bp.glow,.5);
+if(droneCount<CFG.swarmCap*.8)openPortal(f,u.x+u.side*u.rad*1.4,u.z+4,14,u.tier);u.side*=-1}}
+else if(f==='m'){for(const s of[-1,1])addShot(u.x+Math.cos(u.yaw)*s*2*u.scale,u.z-Math.sin(u.yaw)*s*2*u.scale,a,32,eDmg(6),f,0)}
+else if(f==='b')for(let k=0;k<2;k++)addShot(u.x,u.z,a+rand(-.25,.25),18,eDmg(8),f,1,.9);
+else for(let k=-1;k<=1;k++)addShot(u.x,u.z,a+k*.2,22,eDmg(5),f,2)}
+function updateUnits(dt){const surf=envMode==='surface';droneCount=0;
+for(let i=units.length-1;i>=0;i--){const u=units[i];if(u.dead){units[i]=units[units.length-1];units.pop();continue}
+u.t+=dt;for(let k=0;k<u.flash.length;k++)if(u.flash[k]>0)u.flash[k]=Math.max(0,u.flash[k]-dt*7);
+if(u.T.drone){droneCount++;if(u.t0===undefined)u.t0=1;u.t0+=dt}
+if(u.arrive>0){u.arrive-=dt;if(u.fac==='m'){const k=clamp(1-u.arrive/u.arrDur,0,1),e=1-Math.pow(1-k,4);u.x=u.destX-Math.sin(u.yaw)*(1-e)*55;u.z=u.destZ-Math.cos(u.yaw)*(1-e)*55}
+if(u.arrive<=0){u.arrive=0;const g=u.bp.glow;wave(u.x,0,u.z,u.rad*3,g,.5);fxGlow.emit(u.x,0,u.z,0,0,0,.25,u.rad*4,u.rad*6,g[0],g[1],g[2],.6);addShake(u.rad*.05)}continue}
+if(u.fall){u.vy-=16*dt;u.y+=u.vy*dt;u.x+=u.vx*.5*dt;u.z+=(u.vz*.3+5)*dt;u.roll+=dt*2.2*u.side;u.pitch=(u.pitch||0)+dt*.9;u.yaw+=dt*u.side;
+for(let k=0;k<2;k++){fxSmoke.emit(u.x+rand(-2,2),u.y,u.z+rand(-2,2),0,3,6,1.6,u.rad*.6,u.rad*2,.05,.045,.04,.7,.5);fxFire.emit(u.x+rand(-1,1),u.y,u.z+rand(-1,1),0,2,3,.4,u.rad*.7,u.rad*1.4,2.6,1,.15,.8,1)}
+const gy=groundH(u.x,u.z);if(u.y<gy+1){u.fall=2;u.y=gy+1.5;explode(u.x,u.y,u.z,clamp(u.rad*.9,2,7),u.bp.glow);u.dead=true;shedAll(u,24);wave(u.x,gy+1,u.z,u.rad*7,[1.5,.8,.4],.9);fires.push({x:u.x,y:gy,z:u.z,t:6,s:u.rad})}continue}
+if(u.dying>0){u.dying-=dt;u.roll+=dt*.25*u.side;if(Math.random()<dt*14){explode(u.x+rand(-u.rad,u.rad)*.8,rand(-.5,2),u.z+rand(-u.rad,u.rad)*.8,rand(.6,u.T.cap?2.2:1.3),u.bp.glow,Math.random()<.5);
+const live=[];for(let k=0;k<u.bp.parts.length;k++)if(u.bp.parts[k].hpK&&u.hp[k]>0)live.push(k);for(let n=0;n<Math.min(4,live.length);n++)breakPart(u,live.splice(Math.random()*live.length|0,1)[0])}
+if(u.dying<=0){u.dying=0;finalExplode(u)}continue}
+u.retarget-=dt;if(u.retarget<=0||(u.tgt&&u.tgt!==P&&u.tgt.dead)||(u.tgt===P&&P.dead>0)){u.retarget=rand(.6,1.6);u.tgt=chooseTarget(u)}
+const tg=u.tgt||{x:0,z:zTop*.4};const dx=tg.x-u.x,dz=tg.z-u.z,dist=Math.hypot(dx,dz)||.001;
+if(u.T.drone){u.orb+=dt*.7*u.side;u.orbR=Math.max(0,u.orbR-dt*1.7);const gx=tg.x+Math.cos(u.orb)*u.orbR-u.x,gz=tg.z+Math.sin(u.orb)*u.orbR-u.z,gl=Math.hypot(gx,gz)||1,sp=u.T.spd*(1+u.tier*.05);
+u.vx+=(gx/gl*sp-u.vx)*Math.min(1,dt*2.2);u.vz+=(gz/gl*sp-u.vz)*Math.min(1,dt*2.2);
+const a=grid.get((Math.floor(u.x/CELL)+200)*1000+Math.floor(u.z/CELL)+200);if(a)for(let k=0;k<Math.min(5,a.length);k++){const o=a[k];if(o===u||!o.T.drone)continue;const ox=u.x-o.x,oz=u.z-o.z,d2=ox*ox+oz*oz;if(d2<3&&d2>.001){const f=(3-d2)*dt*9;u.vx+=ox*f;u.vz+=oz*f}}
+if(u.orbR<=0&&u.orbR>-1&&dist>8)u.orbR=rand(5,14);
+u.yaw=Math.atan2(u.vx,u.vz);u.roll=clamp((u.vx*dz-u.vz*dx)*.002,-.7,.7);u.y=Math.sin(u.t*3+u.id)*.5;
+if(u.tgt&&dist<(u.tgt===P?P.rad:u.tgt.rad*.8)+.6){if(u.tgt===P)hurtPlayer(eDmg(9),u.x,u.z);else hitUnit(u.tgt,u.x,u.z,14*(1+u.tier*.3),u.fac);u.core=0;finalExplode(u)}
+u.fireT-=dt;if(u.fireT<0){u.fireT=rand(4,9);if(u.tgt&&dist<34)addShot(u.x,u.z,Math.atan2(dx,dz),u.fac==='b'?18:24,eDmg(4),u.fac,u.fac==='m'?0:u.fac==='b'?1:2)}}
+else if(u.T.str){u.z+=scrollSpd()*dt;if(u.z>zBot+25){u.dead=true;continue}
+if(droneCount<CFG.swarmCap*.7&&u.z<6){u.spawnT=(u.spawnT||2)-dt*CFG.pace;if(u.spawnT<0){u.spawnT=7;openPortal(u.fac,u.x+rand(-7,7),u.z+rand(2,6),irand(8,16),u.tier)}}}
+else{const cap=u.T.cap,keep=cap?30:u.rad>3.2?22:17,sp=u.T.spd;let gx=0,gz=0;
+if(cap){const hx=Math.sin(u.t*.18)*boundX*.45,hz=zTop*.5;gx=hx-u.x;gz=hz-u.z;const l=Math.hypot(gx,gz)||1;gx=gx/l*sp*Math.min(1,l/6);gz=gz/l*sp*Math.min(1,l/6)}
+else{const rad=(dist-keep)/dist;gx=dx*rad*.6+(-dz/dist)*u.side*sp*.55;gz=dz*rad*.6+(dx/dist)*u.side*sp*.3;const l=Math.hypot(gx,gz)||1;if(l>sp){gx*=sp/l;gz*=sp/l}
+if(Math.abs(u.x)>boundX*.95)u.side=u.x>0?(dz>0?1:-1):(dz>0?-1:1);if(Math.abs(u.x)>boundX*.95)gx-=Math.sign(u.x)*sp;if(u.z<zTop*.92)gz+=sp;if(u.z>zBot*.85)gz-=sp}
+u.vx+=(gx-u.vx)*Math.min(1,dt*1.3);u.vz+=(gz-u.vz)*Math.min(1,dt*1.3);
+let ya=Math.atan2(dx,dz),df=ya-u.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));u.yaw+=df*Math.min(1,dt*(cap?.25:u.type==='x2'?.6:2.4));if(!cap){u.roll=clamp(-df*.6,-.5,.5);u.y=Math.sin(u.t*1.3+u.id)*.6}
+u.fireT-=dt*CFG.pace;if(u.fireT<0&&u.tgt){u.fireT=(u.T.fire||2)*rand(.8,1.25);enemyFire(u,u.tgt)}
+if(u.tgt===P&&dist<u.rad*.7+P.rad){hurtPlayer(eDmg(30)*dt*4,u.x,u.z);P.vx-=dx/dist*40*dt;P.vz-=dz/dist*40*dt;hitUnit(u,P.x,P.z,60*dt,'p')}}
+if(u.T.str&&u.tgt&&u.z<zBot){u.fireT-=dt*CFG.pace;if(u.fireT<0){u.fireT=u.T.fire*rand(.8,1.3);enemyFire(u,u.tgt)}}
+if(!u.T.str){u.x+=u.vx*dt;u.z+=u.vz*dt}
+if(u.core<u.coreMax*.45&&!u.T.drone&&Math.random()<dt*8*CFG.particles){const ox=rand(-u.rad,u.rad)*.5,oz=rand(-u.rad,u.rad)*.5;fxSmoke.emit(u.x+ox,u.y+1,u.z+oz,0,surf?3:0,surf?7:2,1.2,1,3.5,.04,.035,.03,.7,.4);fxFire.emit(u.x+ox,u.y+1,u.z+oz,0,1,1,.35,1,1.8,3,1.1,.2,.7,1)}}
+for(let i=fires.length-1;i>=0;i--){const f=fires[i];f.t-=dt;f.z+=scrollSpd()*dt;if(f.t<=0){fires.splice(i,1);continue}if(Math.random()<dt*12*CFG.particles){fxSmoke.emit(f.x+rand(-f.s,f.s)*.4,f.y+2,f.z+rand(-f.s,f.s)*.4,rand(-1,1),rand(4,8),scrollSpd(),2.6,f.s,f.s*3,.035,.03,.028,.65,0);fxFire.emit(f.x+rand(-2,2),f.y+1.5,f.z+rand(-2,2),0,3,scrollSpd(),.6,f.s*.7,f.s*1.3,3,1,.12,.75,0)}}}
+function scrollSpd(){return envMode==='surface'?13:3.2}
+
+/* ================= 敌方弹幕 ================= */
+function updateShots(dt){for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.life-=dt;let gone=s.life<=0||Math.abs(s.x)>boundX+25||s.z<zTop-25||s.z>zBot+15;
+if(s.home&&s.fac==='b'&&P.dead<=0&&s.life>3){const a=Math.atan2(P.x-s.x,P.z-s.z),c=Math.atan2(s.vx,s.vz),d=Math.atan2(Math.sin(a-c),Math.cos(a-c)),n=c+clamp(d,-s.home*dt,s.home*dt),sp=Math.hypot(s.vx,s.vz);s.vx=Math.sin(n)*sp;s.vz=Math.cos(n)*sp}
+s.x+=s.vx*dt;s.z+=s.vz*dt;
+if(!gone&&P.dead<=0&&(s.x-P.x)**2+(s.z-P.z)**2<(P.rad*.85)**2){hurtPlayer(s.dmg,s.x,s.z);gone=true;sparkBurst(s.x,.5,s.z,4,14,[3,1.5,.6])}
+if(!gone&&CFG.war&&(i+frame)%3===0&&s.life<4.35)forNear(s.x,s.z,.6,u=>{if(!allied(s.fac,u.fac)){hitUnit(u,s.x,s.z,s.dmg*1.6,s.fac);sparkBurst(s.x,.5,s.z,3,12,[2,1,.5]);gone=true;return true}});
+if(gone){shots[i]=shots[shots.length-1];shots.pop()}}}
+const SC={m:[5,2.2,.5],b:[1.2,4,.3],x:[.7,2.6,5]};
+function drawShots(){for(const s of shots){const c=SC[s.fac];if(s.kind===0){streak(s.x,0,s.z,s.x-s.vx*.055,0,s.z-s.vz*.055,.26,c[0],c[1],c[2])}
+else if(s.kind===1){const k=.42+Math.sin(T*20+s.x)*.08;put('orb:glow',s.x,0,s.z,k,k,k,c);streak(s.x,0,s.z,s.x-s.vx*.08,0,s.z-s.vz*.08,.18,c[0]*.3,c[1]*.3,c[2]*.3)}
+else{put('shard:glow',s.x,0,s.z,.4,.4,.9,c,0,Math.atan2(s.vx,s.vz),T*9)}}}
+
+/* ================= 主角 ================= */
+const P={x:0,z:10,vx:0,vz:0,tx:0,tz:10,rad:2.9,y:0,yaw:PI,roll:0,pitch:0,grafts:[],core:1000,coreMax:1000,inv:2,dead:0,regrowT:0};
+function buildPlayer(){const bp=playerBP(S.h.layer);P.bp=bp;const n=bp.parts.length;P.hp=new Float32Array(n);P.max=new Float32Array(n);P.flash=new Float32Array(n);P.grow=new Float32Array(n);
+for(let i=0;i<n;i++){const p=bp.parts[i];if(p.hpK){P.hp[i]=P.max[i]=30*p.hpK*(1+S.h.plate*.3);P.grow[i]=1}}
+P.rad=2.7+Math.min(3,S.h.layer)*.25;const r=P.core/P.coreMax;P.coreMax=1100*(1+S.h.core*.25);P.core=P.coreMax*clamp(r||1,0,1)}
+function armorRatio(){let h=0,m=0;for(let i=0;i<P.hp.length;i++){h+=Math.max(0,P.hp[i]);m+=P.max[i]}for(const g of P.grafts){h+=g.hp;m+=g.max}return[h/m,h]}
+function hurtPlayer(dmg,fx,fz){if(P.dead>0||P.inv>0)return;
+hurtA=Math.min(.55,hurtA+dmg/P.coreMax*3);addShake(Math.min(.35,dmg*.008));
+/* 吸收来的外甲先承受 */
+const lx=-(fx-P.x),lz=-(fz-P.z),L=Math.hypot(lx,lz)||1;
+if(P.grafts.length&&Math.random()<.65){let bi=0,bd=-1e9;for(let k=0;k<Math.min(14,P.grafts.length);k++){const i=Math.random()*P.grafts.length|0,g=P.grafts[i],d=(g.p.x*lx+g.p.z*lz)/L+rand(.5);if(d>bd){bd=d;bi=i}}
+const g=P.grafts[bi];g.hp-=dmg;g.flash=.8;if(g.hp<=0){playerShed(g.k,g.m,g.c);P.grafts.splice(bi,1)}return}
+const ps=P.bp.parts;let bi=-1,bd=-1e9;for(let i=0;i<ps.length;i++){const p=ps[i];if(!p.hpK||P.hp[i]<=0)continue;const d=(p.p.x*lx+p.p.z*lz)/L+p.l*1.4+Math.random()*1.2;if(d>bd){bd=d;bi=i}}
+if(bi>=0){P.hp[bi]-=dmg;P.flash[bi]=.8;P.core-=dmg*.08;if(P.hp[bi]<=0){P.hp[bi]=0;const p=ps[bi];playerShed(p.k,p.m,p.c)}}else P.core-=dmg;
+if(P.core<=0)killPlayer()}
+function playerMatrix(){tmpE.set(P.pitch,P.yaw,P.roll,'YXZ');uQ.setFromEuler(tmpE);return unitM.compose(uP.set(P.x,P.y,P.z),uQ,uS.set(1,1,1))}
+function playerShed(k,m,c){worldM.multiplyMatrices(playerMatrix(),m);const e=worldM.elements;addDebris(k,worldM,[c[0]*.55,c[1]*.5,c[2]*.5],(e[12]-P.x)*rand(3,7),rand(2,8),(e[14]-P.z)*rand(3,7)+4,false,'p');sparkBurst(e[12],e[13],e[14],8,20,[1,3.5,3]);snd('crack')}
+function killPlayer(){P.core=0;P.dead=3.2;S.deaths++;slowT=1.6;buzz(300);
+const ps=P.bp.parts;for(let i=0;i<ps.length;i++){const p=ps[i];if(p.hpK&&P.hp[i]<=0)continue;playerShed(p.k,p.m,p.c);P.hp[i]=0}
+for(const g of P.grafts)playerShed(g.k,g.m,g.c);P.grafts.length=Math.floor(P.grafts.length/2);
+explode(P.x,0,P.z,5.5,[.4,4,3]);wave(P.x,0,P.z,45,[.4,2,1.7],1.4);for(let i=0;i<12;i++)explode(P.x+rand(-4,4),rand(-2,3),P.z+rand(-4,4),rand(1,2.4),null,true);
+shots.length=0;banner('核心离散','意识仍在。正在从残骸中重构躯体……','#5ee6d2')}
+function revive(){P.dead=0;P.core=P.coreMax;P.inv=4;const ps=P.bp.parts;for(let i=0;i<ps.length;i++)if(ps[i].hpK){P.hp[i]=P.max[i];P.grow[i]=-ps[i].l*.18-rand(.3)}
+for(const g of P.grafts){g.hp=g.max;g.grow=0}
+wave(P.x,0,P.z,38,[.6,3,2.6],1);whiteFlash(.6);snd('up');for(const u of units)if(Math.hypot(u.x-P.x,u.z-P.z)<24)hitUnit(u,u.x,u.z,u.T.drone?999:220,'p');
+for(let i=0;i<90;i++){const a=rand(TAU),r=rand(14,30);fxGlow.emit(P.x+Math.cos(a)*r,rand(-6,6),P.z+Math.sin(a)*r,-Math.cos(a)*r*1.8,0,-Math.sin(a)*r*1.8,.55,1,.2,.4,3,2.4,1,0)}}
+function drawPlayer(dt){if(P.dead>0)return;const M=playerMatrix(),ps=P.bp.parts;
+for(let i=0;i<ps.length;i++){const p=ps[i];let g=1;if(p.hpK){if(P.hp[i]<=0)continue;if(P.grow[i]<1){P.grow[i]+=dt*2.4}g=clamp(P.grow[i],0,1);if(g<=0)continue}
+const lm=localMatrix(p,T,g<1?(1-g)*.8:0);worldM.multiplyMatrices(M,lm);const f=P.flash[i]||0;if(f>0)P.flash[i]=Math.max(0,f-dt*5);
+let k=p.hpK?.4+.6*P.hp[i]/P.max[i]:1;const c=p.c,born=g<1?(1-g)*2:0,pulse=p.k.endsWith(':glow')?1+Math.sin(T*3+p.ph)*.25:1;
+pool(p.k).add(worldM,c[0]*k*pulse+f+born*.2,c[1]*k*pulse+f*.7+born*1.6,c[2]*k*pulse+f*.5+born*1.3)}
+for(const g of P.grafts){if(g.grow<1)g.grow=Math.min(1,g.grow+dt*3);if(g.flash>0)g.flash=Math.max(0,g.flash-dt*3);worldM.multiplyMatrices(M,g.m);const k=.45+.55*g.hp/g.max,f=g.flash;pool(g.k).add(worldM,g.c[0]*k+f*.15,g.c[1]*k+f*.8,g.c[2]*k+f*.7)}
+if(P.inv>0){for(let i=0;i<28;i++){const a=i/28*TAU+T*2,a2=a+.16,R=P.rad+2.2;streak(P.x+Math.cos(a)*R,Math.sin(a*3+T*4)*.6,P.z+Math.sin(a)*R,P.x+Math.cos(a2)*R,Math.sin(a2*3+T*4)*.6,P.z+Math.sin(a2)*R,.1,.3,2,1.8)}}
+if(Math.random()<.8)for(const s of[-1,1])fxGlow.emit(P.x+s*1.1,-.2,P.z+2.2,rand(-.5,.5),0,rand(9,14),.22,1.1,.15,.25,1.8,2.2,.8,1)}
+
+/* ================= 主角武器 ================= */
+const WEAPONS={gun:{n:'脉冲链炮',d:'弯颚连射高速弹丸。升级增加弹道与伤害。',base:[40,10,10],ic:'target'},
+missile:{n:'蜂群导弹',d:'成群追踪导弹。每级多三发，铺天盖地。',base:[50,30,15],ic:'missile'},
+lance:{n:'裁光之矛',d:'周期性贯穿光束，切开一整条线上的装甲。',base:[60,20,60],ic:'burst'},
+arc:{n:'缚雷电弧',d:'在虫群中连续跳跃的电弧。',base:[25,50,45],ic:'vortex'},
+blade:{n:'游刃棱环',d:'环绕身周的切割棱刃，可拦截敌弹。',base:[55,45,25],ic:'forge'},
+flak:{n:'破片臼炮',d:'抛射爆裂弹，对密集虫潮范围杀伤。',base:[70,35,15],ic:'burst'},
+sing:{n:'奇点引擎',d:'周期生成微型黑洞，吸聚并压碎虫群。',base:[40,60,80],ic:'vortex'}};
+const FUSIONS={storm:{n:'雷暴蜂群',a:'missile',b:'arc',d:'导弹命中后迸发连锁电弧。'},nova:{n:'子母爆雨',a:'missile',b:'flak',d:'每枚导弹命中时引发范围爆炸。'},
+prism:{n:'裂光机炮',a:'gun',b:'lance',d:'弹丸化为光矢，贯穿四层目标，伤害提高。'},judge:{n:'审判长矛',a:'lance',b:'arc',d:'光矛命中的每个目标向周围放电。'},
+tempest:{n:'风暴刃环',a:'blade',b:'arc',d:'棱刃持续向远处敌人放电。'},hole:{n:'黑洞母巢',a:'sing',b:'missile',d:'奇点存在期间不断向外喷射导弹。'},
+shred:{n:'碎甲弹幕',a:'gun',b:'flak',d:'链炮弹丸概率引爆，成片掀飞装甲。'}};
+const lv=k=>S.w[k]||0,fu=k=>S.fu[k]===1;
+const dm=(k,base,g=.2)=>base*(1+g*(lv(k)-1))*CFG.playerDmg;
+const cd={gun:0,missile:0,lance:1,arc:0,flak:0,sing:5,blade:0};let cands=[],aimT=null,manualT=null,bladeA=0;
+function findCands(){const arr=[];for(const u of units){if(u.dead||u.dying>0||u.fall||u.arrive>u.arrDur*.35)continue;if(u.z<zTop-6||Math.abs(u.x)>boundX+6||u.z>zBot+8)continue;const d=(u.x-P.x)**2+(u.z-P.z)**2;arr.push([d,u])}
+arr.sort((a,b)=>a[0]-b[0]);cands=arr.slice(0,110).map(a=>a[1]);for(const b of bigs)if(!cands.includes(b)&&!b.dead&&!b.dying&&!b.fall&&b.z>zTop-10)cands.push(b);
+if(manualT&&(manualT.dead||manualT.dying>0))manualT=null;aimT=manualT;
+if(!aimT&&CFG.autoAim){if(CFG.priority==='最近')aimT=cands[0];else if(CFG.priority==='最大')aimT=cands.reduce((a,b)=>!a||b.coreMax>a.coreMax?b:a,null);else aimT=cands.slice(0,40).reduce((a,b)=>!a||b.core<a.core?b:a,null)}}
+function addMissile(x,y,z,vx,vy,vz,dmg,sub){if(missiles.length>=(CFG.particles<.6?320:800))return;missiles.push({x,y,z,vx,vy,vz,dmg,t:0,life:3.6,tg:cands.length?cands[Math.random()*Math.min(cands.length,70)|0]:null,tr:[x,y,z],trT:0,sub})}
+function chain(x,z,jumps,dmg,range){const done=new Set();let cx=x,cz=z;for(let j=0;j<jumps;j++){let best=null,bd=range*range;forNear(cx,cz,range,u=>{if(done.has(u)||u.dying>0)return;const d=(u.x-cx)**2+(u.z-cz)**2;if(d<bd){bd=d;best=u}});if(!best)break;done.add(best);
+arcsFx.push({a:[cx,cz],b:[best.x,best.z],t:.14});hitUnit(best,best.x+(cx-best.x)*.15,best.z+(cz-best.z)*.15,dmg,'p');sparkBurst(best.x,.5,best.z,2,10,[1,2,5]);cx=best.x;cz=best.z}return done.size}
+function areaDmg(x,z,r,dmg,n=3){forNear(x,z,r,u=>{if(u.rad>2.5){for(let k=0;k<n;k++)hitUnit(u,x+rand(-r,r)*.6,z+rand(-r,r)*.6,dmg,'p')}else hitUnit(u,x,z,dmg,'p')})}
+function updateWeapons(dt){if(P.dead>0)return;
+for(const k in cd)cd[k]-=dt;const tg=aimT;
+if(lv('gun')&&cd.gun<=0){cd.gun=.12/(1+Math.min(lv('gun'),20)*.025);const L=lv('gun'),n=Math.min(2+Math.floor(L/2),10),base=tg?Math.atan2(tg.x-P.x,tg.z-P.z):PI;
+for(let i=0;i<n;i++){const off=i-(n-1)/2,mx=P.x+off*(n>5?.6:.9),mz=P.z-3.6+Math.abs(off)*.28,a=base+off*.035+rand(-.012,.012);bullets.push({x:mx,z:mz,vx:Math.sin(a)*95,vz:Math.cos(a)*95,dmg:dm('gun',7,.18)*(fu('prism')?1.5:1),pierce:fu('prism')?4:1,life:1.2,last:null})}
+for(const s of[-1,1])fxGlow.emit(P.x+s*1.7,0,P.z-4,0,0,-6,.06,2.2,1,3,2,.8,.8);snd('gun')}
+if(lv('missile')&&cd.missile<=0&&cands.length){cd.missile=Math.max(.6,1.35-lv('missile')*.035);const n=Math.min(4+lv('missile')*3,70);
+for(let i=0;i<n;i++){const s=i%2?1:-1,a=rand(-.3,2.1);addMissile(P.x+s*1.8,rand(-.5,1.5),P.z+rand(-1,1.5),s*Math.cos(a)*rand(14,30),rand(-4,14),Math.sin(a)*rand(6,22),dm('missile',11,.12))}snd('missile')}
+if(lv('lance')&&cd.lance<=0&&cands.length){cd.lance=Math.max(1.5,3.2-lv('lance')*.12);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):PI;lances.push({a,t:0,dur:.55,tick:0});snd('lance');addShake(.25)}
+if(lv('arc')&&cd.arc<=0){cd.arc=Math.max(.22,.62-lv('arc')*.025);if(chain(P.x,P.z-2,3+lv('arc'),dm('arc',12,.2),22))snd('arc')}
+if(lv('flak')&&cd.flak<=0&&cands.length){cd.flak=Math.max(.8,1.8-lv('flak')*.06);const n=1+Math.floor(lv('flak')/2);for(let i=0;i<Math.min(n,8);i++){const u=cands[Math.random()*Math.min(cands.length,40)|0];shells.push({sx:P.x,sz:P.z-2,tx:u.x+rand(-3,3),tz:u.z+rand(-3,3),t:-i*.06,dur:.6})}}
+if(lv('sing')&&cd.sing<=0&&cands.length>4){cd.sing=Math.max(6,12-lv('sing')*.4);spawnHole(4+lv('sing')*.3,dm('sing',40,.2))}
+/* 游刃 */
+if(lv('blade')){bladeA+=dt*3.2;const n=Math.min(2+Math.floor(lv('blade')*.8),14),R=P.rad+4.2;for(let i=0;i<n;i++){const a=bladeA+i/n*TAU,bx=P.x+Math.cos(a)*R,bz=P.z+Math.sin(a)*R;
+if((i+frame)%2===0){forNear(bx,bz,1.3,u=>{hitUnit(u,bx,bz,dm('blade',70,.22)*dt*2,'p');if(Math.random()<.25)sparkBurst(bx,.3,bz,3,15,[1,3,3])});for(let k=shots.length-1;k>=0;k--){const s=shots[k];if((s.x-bx)**2+(s.z-bz)**2<3){sparkBurst(s.x,0,s.z,3,9,[1,3,3]);shots.splice(k,1)}}}}
+if(fu('tempest')&&cd.blade<=0){cd.blade=.3;const a=bladeA+rand(TAU);chain(P.x+Math.cos(a)*R,P.z+Math.sin(a)*R,4,dm('arc',12),18)}}
+/* 子弹 */
+for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];const ox=b.x,oz=b.z;b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;let gone=b.life<=0||b.z<zTop-10||b.z>zBot+8||Math.abs(b.x)>boundX+12;
+if(!gone){const mx=(ox+b.x)/2,mz=(oz+b.z)/2;const test=(px,pz)=>forNear(px,pz,.35,u=>{if(u===b.last||u.dying>0||u.arrive>u.arrDur*.35)return;b.last=u;hitUnit(u,px,pz,b.dmg,'p');if(Math.random()<.5)sparkBurst(px,.3,pz,2,14,[4,2.4,.8]);snd('hit');
+if(fu('shred')&&Math.random()<.14){explode(px,0,pz,.7,null,true);areaDmg(px,pz,3,b.dmg,2)}if(--b.pierce<=0){gone=true;return true}});if(!test(mx,mz))test(b.x,b.z)}
+if(gone){bullets[i]=bullets[bullets.length-1];bullets.pop()}}
+/* 导弹 */
+for(let i=missiles.length-1;i>=0;i--){const m=missiles[i];m.t+=dt;m.life-=dt;let boom=false;
+if(m.tg?(m.tg.dead||m.tg.dying>0):(cands.length&&m.t>.22))m.tg=cands.length?cands[Math.random()*Math.min(cands.length,40)|0]:null;
+if(m.tg&&m.t>.22){const dx=m.tg.x-m.x,dy=m.tg.y-m.y,dz=m.tg.z-m.z,l=Math.hypot(dx,dy,dz)||1,sp=42+m.t*28,k=Math.min(1,dt*(3+m.t*6));m.vx+=(dx/l*sp-m.vx)*k;m.vy+=(dy/l*sp-m.vy)*k;m.vz+=(dz/l*sp-m.vz)*k;if(l<m.tg.rad*.6+1.1)boom=true}
+else{m.vx*=1-dt*1.5;m.vy*=1-dt*3;m.vz-=20*dt}
+m.x+=m.vx*dt;m.y+=m.vy*dt;m.z+=m.vz*dt;m.trT-=dt;if(m.trT<=0){m.trT=.028;m.tr.push(m.x,m.y,m.z);if(m.tr.length>21)m.tr.splice(0,3);if(Math.random()<.1*CFG.particles)fxSmoke.emit(m.x,m.y,m.z,0,0,2,.8,.45,1.6,.11,.1,.1,.3,1)}
+if(boom){hitUnit(m.tg,m.x,m.z,m.dmg,'p');fxFire.emit(m.x,m.y,m.z,0,0,0,.3,1.4,3.6,3,1.3,.3,.9);fxGlow.emit(m.x,m.y,m.z,0,0,0,.1,3.4,4,2.5,1.5,.8,.8);sparkBurst(m.x,m.y,m.z,3,16,[4,2,.6]);snd('boom',.3);
+if(fu('nova'))areaDmg(m.x,m.z,3.6,m.dmg*.6,2);if(fu('storm')&&Math.random()<.22)chain(m.x,m.z,3,m.dmg*.7,11)}
+if(boom||m.life<=0||m.z<zTop-30){if(!boom&&m.life<=0)fxFire.emit(m.x,m.y,m.z,0,0,0,.25,.8,2,2,1,.3,.7);missiles[i]=missiles[missiles.length-1];missiles.pop()}}
+/* 光矛 */
+for(let i=lances.length-1;i>=0;i--){const L=lances[i];L.t+=dt;L.tick-=dt;if(tg){const a=Math.atan2(tg.x-P.x,tg.z-P.z);L.a+=Math.atan2(Math.sin(a-L.a),Math.cos(a-L.a))*Math.min(1,dt*2.5)}
+if(L.tick<=0){L.tick=.09;const dx=Math.sin(L.a),dz=Math.cos(L.a),w=.8+lv('lance')*.1;const hit=[];for(const u of units){if(u.dead||u.dying>0)continue;const rx=u.x-P.x,rz=u.z-P.z,al=rx*dx+rz*dz;if(al<0||al>110)continue;const perp=Math.abs(rx*dz-rz*dx);if(perp<w+u.rad*.75)hit.push([u,al,perp])}
+for(const[u,al]of hit){const back=Math.min(u.rad*.6,al);hitUnit(u,P.x+dx*(al-back),P.z+dz*(al-back),dm('lance',34,.24),'p');sparkBurst(P.x+dx*(al-back),.3,P.z+dz*(al-back),2,20,[2,4,4]);if(fu('judge')&&Math.random()<.25)chain(u.x,u.z,3,dm('arc',12),12)}}
+if(L.t>L.dur)lances.splice(i,1)}
+/* 臼炮 */
+for(let i=shells.length-1;i>=0;i--){const s=shells[i];s.t+=dt;if(s.t>=s.dur){const r=4.2+lv('flak')*.25;explode(s.tx,0,s.tz,1.5,[4,2,.6],false);areaDmg(s.tx,s.tz,r,dm('flak',34,.2),4);shells.splice(i,1)}}
+/* 奇点 */
+for(let i=holes.length-1;i>=0;i--){const h=holes[i];h.t+=dt;const R=h.r*3.2;forNear(h.x,h.z,R,u=>{const dx=h.x-u.x,dz=h.z-u.z,d=Math.hypot(dx,dz)||.1;if(u.T.drone){u.vx+=dx/d*90*dt;u.vz+=dz/d*90*dt;u.x+=dx*dt*1.6;u.z+=dz*dt*1.6;u.orbR=0}else if(!u.T.cap&&!u.T.str){u.x+=dx/d*3*dt;u.z+=dz/d*3*dt}if(d<h.r+u.rad*.5)hitUnit(u,u.x+dx*.3,u.z+dz*.3,h.dmg*dt*2.2,'p')});
+for(let k=0;k<N_(4);k++){const a=rand(TAU),r=rand(h.r,R);fxGlow.emit(h.x+Math.cos(a)*r,rand(-.6,.6),h.z+Math.sin(a)*r,(-Math.cos(a)-Math.sin(a)*1.2)*r*1.6,0,(-Math.sin(a)+Math.cos(a)*1.2)*r*1.6,.42,.7,.15,1.6,.8,3,.9,1.4)}
+for(let k=shots.length-1;k>=0;k--){const s=shots[k];if((s.x-h.x)**2+(s.z-h.z)**2<h.r*h.r*4)shots.splice(k,1)}
+if(fu('hole')){h.mt=(h.mt||0)-dt;if(h.mt<=0){h.mt=.09;const a=T*9;addMissile(h.x,1,h.z,Math.cos(a)*24,6,Math.sin(a)*24,dm('missile',11,.12))}}
+if(h.t>h.dur){explode(h.x,0,h.z,3,[2,1,5]);wave(h.x,0,h.z,h.r*5,[1.4,.8,3],.7);areaDmg(h.x,h.z,h.r*2.4,h.dmg*1.6,6);holes.splice(i,1)}}
+for(let i=arcsFx.length-1;i>=0;i--){arcsFx[i].t-=dt;if(arcsFx[i].t<=0)arcsFx.splice(i,1)}}
+function spawnHole(r,dmg){let best=null,bs=-1;for(let k=0;k<12&&cands.length;k++){const c=cands[Math.random()*cands.length|0];let n=0;forNear(c.x,c.z,10,u=>{n+=u.T.drone?1:3});if(n>bs){bs=n;best=c}}holes.push({x:best?best.x:P.x,z:best?best.z:P.z-22,t:0,dur:3.2,r,dmg});snd('warp')}
+const darkC=[.0015,.001,.003];
+function drawWeapons(){const prism=fu('prism');for(const b of bullets){const k=prism?[1,4.5,4]:[5,3,.9];streak(b.x,0,b.z,b.x-b.vx*.032,0,b.z-b.vz*.032,prism?.34:.19,k[0],k[1],k[2])}
+for(const m of missiles){const sp=Math.hypot(m.vx,m.vy,m.vz)||1;sD.set(m.vx/sp,m.vy/sp,m.vz/sp);sQ.setFromUnitVectors(Z1,sD);sM.compose(sP.set(m.x,m.y,m.z),sQ,sS.set(.2,.2,.5));pool('tube:alloy').add(sM,.6,.58,.54);
+streak(m.x,m.y,m.z,m.x-m.vx/sp*1.3,m.y-m.vy/sp*1.3,m.z-m.vz/sp*1.3,.2,5,2.6,.8);let px=m.x,py=m.y,pz=m.z;const tr=m.tr;for(let i=tr.length-3,n=0;i>=0;i-=3,n++){const k=1-n/7;streak(px,py,pz,tr[i],tr[i+1],tr[i+2],.11*k+.02,1.5*k,.65*k*k,.4*k*k*k+.05);px=tr[i];py=tr[i+1];pz=tr[i+2]}}
+for(const L of lances){const k=Math.sin(Math.min(1,L.t/L.dur)*PI),w=(.8+lv('lance')*.1)*k,dx=Math.sin(L.a),dz=Math.cos(L.a),x0=P.x+dx*3,z0=P.z+dz*3,x1=P.x+dx*110,z1=P.z+dz*110;
+streak(x0,0,z0,x1,0,z1,w*.45,5,7,7);streak(x0,0,z0,x1,0,z1,w*1.1,.25,1.6,1.7);streak(x0,0,z0,x1,0,z1,w*2.3,.02,.2,.3);fxGlow.emit(x0,0,z0,0,0,0,.08,w*7,w*7,1,3,3,.8)}
+for(const a of arcsFx){let px=a.a[0],pz=a.a[1],py=0;for(let i=1;i<=6;i++){const k=i/6,j=i<6?1.5:0,x=lerp(a.a[0],a.b[0],k)+rand(-j,j),z=lerp(a.a[1],a.b[1],k)+rand(-j,j),y=rand(-j,j)*.5;streak(px,py,pz,x,y,z,.16,1.2,2.4,6);px=x;py=y;pz=z}}
+for(const s of shells){if(s.t<0)continue;const k=s.t/s.dur,x=lerp(s.sx,s.tx,k),z=lerp(s.sz,s.tz,k),y=Math.sin(k*PI)*12;put('orb:glow',x,y,z,.45,.45,.45,[5,2.2,.4]);fxGlow.emit(x,y,z,0,0,0,.25,1.2,.1,2,.9,.2,.7)}
+for(const h of holes){const s=h.r*.55*Math.min(1,h.t*3);put('ball:alloy',h.x,0,h.z,s,s,s,darkC);put('ring:glow',h.x,0,h.z,s*1.7,.6,s*1.7,[2.4,1,4],.35,T*3,.2);put('ring:glow',h.x,0,h.z,s*2.4,.3,s*2.4,[1,.5,2.4],-.25,-T*2,-.3)}
+if(lv('blade')&&P.dead<=0){const n=Math.min(2+Math.floor(lv('blade')*.8),14),R=P.rad+4.2;for(let i=0;i<n;i++){const a=bladeA+i/n*TAU,x=P.x+Math.cos(a)*R,z=P.z+Math.sin(a)*R;put('spine:alloy',x,0,z,1.4,1,1.2,[.5,.6,.66],0,-a,.3);put('shard:glow',x,.25,z,.14,.14,.6,[.4,3,2.6],0,-a,0);streak(x,0,z,P.x+Math.cos(a-.3)*R,0,P.z+Math.sin(a-.3)*R,.09,.12,.9,.8)}}
+for(const s of sparks){streak(s.x,s.y,s.z,s.x-s.vx*.03,s.y-s.vy*.03,s.z-s.vz*.03,.07,s.c[0]*Math.min(1,s.life*3),s.c[1]*Math.min(1,s.life*3),s.c[2]*Math.min(1,s.life*3))}}
+function updateSparks(dt){const g=envMode==='surface'?-30:0;for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){sparks[i]=sparks[sparks.length-1];sparks.pop();continue}const k=1-dt*2.5;s.vx*=k;s.vy=s.vy*k+g*dt;s.vz*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt}
+for(const w of waves){if(!w.m.visible)continue;w.t+=dt;const k=w.t/w.dur;if(k>=1){w.m.visible=false;continue}const r=w.r*(1-Math.pow(1-k,3));w.m.scale.set(r,1,r);w.m.material.uniforms.a.value=(1-k)*(CFG.reduceFlash?.4:.9)}}
+
+/* ================= 战区与剧情 ================= */
+const NODES=[
+{id:'ash',n:'灰烬轨道',planet:'terra',mode:'orbit',x:50,y:82,bonus:0,story:['缄瞳|……启动。记忆残缺。下方那颗蓝色星球，我认得它。','缄瞳|三种敌意信号。很好——他们彼此之间也并不友好。','缄瞳|打碎他们的铠甲，吞下它。我需要更厚的壳。']},
+{id:'ashS',n:'赫墨尔残陆',planet:'terra',mode:'surface',x:50,y:62,bonus:0,story:['缄瞳|穿过大气层。三族的要塞扎进了这片大地。','缄瞳|拆掉那些高塔。否则兵源不会停。']},
+{id:'belt',n:'碎星坟场',planet:'gas',mode:'belt',x:50,y:40,bonus:0,story:['缄瞳|古老舰队的坟场。岩石之间，三族在争夺残骸。']},
+{id:'forge',n:'铸律星 · 轨道环',planet:'forge',mode:'orbit',home:'m',x:19,y:52,bonus:1,story:['律令军|未登记的自律单元。判定：回收熔毁。','缄瞳|整颗行星都被改造成了工厂。漂亮，也很无聊。']},
+{id:'forgeS',n:'铸律首府',planet:'forge',mode:'surface',home:'m',x:14,y:28,bonus:1,story:['缄瞳|熔炉的热量穿透装甲。母舰一定停靠在这附近。']},
+{id:'hive',n:'蚀巢星 · 孢子云',planet:'hive',mode:'orbit',home:'b',x:81,y:52,bonus:1,story:['缄瞳|轨道上漂着活的系带。整颗星球在呼吸。','蚀潮|（一万张口器同时开合）']},
+{id:'hiveS',n:'腐海深巢',planet:'hive',mode:'surface',home:'b',x:86,y:28,bonus:1,story:['缄瞳|地面的脉络在发光。别降得太低——虽然我也降不下去。']},
+{id:'prism',n:'棱晶星 · 谐振层',planet:'crystal',mode:'orbit',home:'x',x:34,y:19,bonus:2,story:['棱族|……你的核心……与我们……同频……','缄瞳|它们认识我。这件事以后再想。']},
+{id:'prismS',n:'万棱原',planet:'crystal',mode:'surface',home:'x',x:66,y:10,bonus:2,story:['缄瞳|原初棱心就在下面。也许我就是从这里被凿出来的。']}];
+const LINKS=[['ash','ashS'],['ash','belt'],['belt','forge'],['belt','hive'],['forge','forgeS'],['hive','hiveS'],['belt','prism'],['prism','prismS'],['ash','forge'],['ash','hive']];
+let node=NODES.find(n=>n.id===S.node)||NODES[0];
+function ns(id=node.id){return S.nodes[id]||(S.nodes[id]={ctrl:0,lib:0})}
+const totalLib=()=>Object.values(S.nodes).reduce((a,n)=>a+n.lib,0);
+function threat(){return 1+Math.floor((Math.sqrt(S.kills/220)+totalLib()*.7)*CFG.growth+(node?node.bonus+ns().lib:0))}
+const tierNow=()=>clamp(1+Math.floor((threat()-1)/2),1,5);
+let bannerT=0,storyQ=[],storyT=0,lastTier=0;
+function banner(t,s='',c='#ff7b2e',dur=2.6){$('bnT').textContent=t;$('bnS').textContent=s;$('banner').style.setProperty('--c',c);$('banner').classList.add('on');bannerT=dur}
+function say(line){if(CFG.story)storyQ.push(line)}
+function uiTick(dt){if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').classList.remove('on')}
+storyT-=dt;if(storyT<=0){if(storyQ.length){const[a,b]=storyQ.shift().split('|');$('story').innerHTML=`<em>${a}</em>${b}`;$('story').classList.add('on');storyT=4.6}else $('story').classList.remove('on')}}
+
+/* ================= 战场调度 ================= */
+const D={t:0,tide:22,heavy:8,str:4,ally:55,boss:false,allyT:0,pending:null};
+function mix(){const w={m:1,b:1,x:1};if(node.home){w.m=w.b=w.x=.16;w[node.home]=.68}let r=Math.random()*(w.m+w.b+w.x);for(const k in w){if((r-=w[k])<=0)return k}return'b'}
+function edgePos(){const r=Math.random();return r<.6?[rand(-boundX*.85,boundX*.85),zTop*rand(.6,.95)]:r<.9?[pick([-1,1])*boundX*rand(.75,.95),rand(zTop*.6,zBot*.2)]:[rand(-boundX*.8,boundX*.8),zBot*.75]}
+function director(dt){const th=threat(),tier=tierNow(),surf=envMode==='surface';
+if(lastTier&&tier>lastTier){banner('敌军进化 · 第 '+tier+' 代','装甲增厚，结构变异','#ff4a5a',3);snd('alarm')}lastTier=tier;
+D.t-=dt*CFG.pace;D.tide-=dt;D.heavy-=dt*CFG.pace;D.str-=dt;
+let mid=0,heavy=0,str=0;for(const u of units){if(u.T.drone||u.T.cap)continue;if(u.T.str)str++;else if(TYPES[u.type].ahp>=30)heavy++;else mid++}
+const want=Math.min(CFG.swarmCap,(90+Math.min(th,20)*13)*CFG.density);let queued=0;for(const o of portals)queued+=o.left;
+if(D.t<=0){D.t=.7;
+if(droneCount+queued<want*.7&&portals.length<5){const f=mix(),[x,z]=edgePos();openPortal(f,x,z,Math.round(Math.min(want-droneCount-queued,irand(22,40))),tier)}
+if(mid<Math.round((4+Math.min(th,14)*.55)*CFG.density)){const f=mix(),[x,z]=edgePos();spawnUnit(Math.random()<.42?f+'h':f+'1',tier,x*.9,Math.min(z,0))}}
+if(D.heavy<=0&&heavy<Math.min(4,Math.floor((th+2)/3))){D.heavy=11;spawnUnit(mix()+'2',tier,rand(-boundX*.6,boundX*.6),zTop*rand(.5,.75))}
+if(D.str<=0){D.str=surf?13:26;if((surf||node.home)&&str<3){const f=node.home&&Math.random()<.75?node.home:pick(['m','b','x']);spawnUnit(f+'S',tier,rand(-boundX*.6,boundX*.6),zTop-24)}}
+if(D.tide<=0){D.tide=CFG.tide;const f=mix();D.pending={t:2.4,f};banner('潮汐来袭',FAC[f].n+' 正在合围！',FAC[f].c);snd('alarm')}
+if(D.pending){D.pending.t-=dt;if(D.pending.t<=0){const f=D.pending.f,n=Math.round(clamp((45+th*5)*CFG.density,30,120));for(const[x,z]of[[-boundX*.82,zTop*.55],[boundX*.82,zTop*.55],[0,zTop*.85],[-boundX*.8,zBot*.55],[boundX*.8,zBot*.55]])openPortal(f,x,z,n,tier);D.pending=null}}
+if(ally){D.allyT-=dt;if(D.allyT<=0){ally=null;banner('盟约破裂','他们又开始互相撕咬','#b8e25c')}}else if(CFG.alliance&&CFG.war){D.ally-=dt;if(D.ally<=0){D.ally=rand(60,100);const k=['m','b','x'];k.splice(irand(0,2),1);ally=k;D.allyT=32;banner('临时盟约',FAC[k[0]].n+' 与 '+FAC[k[1]].n+' 联手对付你','#ff4a5a',3);say('缄瞳|他们停火了。看来我终于值得被重视。')}}
+if(!boss&&ns().ctrl>=100){const f=node.home||mix();boss=spawnUnit(f+'3',tier,0,zTop*.55);banner('主力降临',TYPES[f+'3'].n,FAC[f].c,3.5);snd('alarm');say('缄瞳|大家伙。先拆炮塔，再剥甲，最后挖出它的心。')}
+if(boss&&boss.dead&&!units.includes(boss))boss=null}
+function addControl(v){const n=ns();if(!boss)n.ctrl=Math.min(100,n.ctrl+v*.42)}
+function onBossDead(u){const n=ns();n.lib++;n.ctrl=0;boss=null;const t=threat();for(const k in S.res)S.res[k]+=120+t*35;snd('up');save();
+banner('战区肃清 ×'+n.lib,node.n+' 已解放 · 获得大量素材','#b8e25c',4);say('缄瞳|这片星域暂时安静了。他们会带着更厚的甲回来。');
+if(CFG.autoTravel){const next=NODES.filter(o=>o!==node).sort((a,b)=>ns(a.id).lib-ns(b.id).lib||a.bonus-b.bonus)[0];setTimeout(()=>{if(!trav)travel(next.id)},5000)}}
+
+/* ================= 迁移：跃迁与大气层 ================= */
+let trav=null;
+function travel(id){const to=NODES.find(n=>n.id===id);if(!to||to===node||trav)return;const atmo=to.planet===node.planet&&to.mode!==node.mode;
+trav={to,t:0,dur:atmo?4.6:3,mid:false,type:atmo?(to.mode==='surface'?'entry':'exit'):'warp'};P.inv=Math.max(P.inv,6);
+if(CFG.story)storyQ=[];banner(trav.type==='entry'?'大气层突入':trav.type==='exit'?'脱离引力井':'跃迁引擎点火',to.n,'#93d4ff',2.6);snd('warp')}
+function clearField(){units=[];shots=[];missiles=[];bullets=[];portals=[];holes=[];shells=[];lances=[];fires=[];arcsFx=[];debris.length=0;sparks.length=0;fxGlow.clear();fxFire.clear();fxSmoke.clear();boss=null;ally=null;manualT=null;aimT=null;cands=[];D.pending=null;D.t=1.2;D.str=3;D.heavy=8;D.tide=Math.min(CFG.tide,30)}
+function updateTravel(dt){if(!trav)return;const t=trav;t.t+=dt;const k=t.t/t.dur,peak=Math.max(0,1-Math.abs(k-.5)*2);
+if(t.type==='warp'){warpFx=peak;for(let i=0;i<6;i++){const x=rand(-70,70),y=rand(-45,12),z=rand(-120,50),l=4+peak*60;streak(x,y,z,x,y,z+l,.14,.7*peak,1.4*peak,3*peak)}}
+else{heat=peak*(t.type==='entry'?1:.55);addShake(dt*peak*3);
+if(envMode!=='surface'){planetNear=Math.pow(t.type==='entry'?Math.min(1,k*2):Math.max(0,1-(k-.5)*2),2)}
+for(let i=0;i<N_(9*peak);i++){const a=rand(-1,1);fxFire.emit(P.x+a*4,rand(-1,2),P.z-3+Math.abs(a)*3+rand(2),a*rand(3,9),rand(-2,2),rand(18,40),rand(.2,.55),rand(1.4,3),rand(.4,1.4),3.2,1.2+rand(.6),.25,.75,.4)}
+if((t.type==='entry'&&k>.45)||(t.type==='exit'&&k<.55)){for(let i=0;i<N_(3);i++)fxSmoke.emit(rand(-50,50),rand(-22,6),zTop-rand(0,25),0,0,rand(70,130),1.5,rand(8,16),rand(14,26),.55,.58,.64,.22*peak,0)}}
+if(!t.mid&&k>=.5){t.mid=true;node=t.to;S.node=node.id;clearField();setEnvironment(node.mode,node.planet);planetNear=0;whiteFlash(t.type==='warp'?.75:.9);snd('boom',4);save();
+if(!S.seen[node.id]){S.seen[node.id]=1;node.story.forEach(say)}}
+if(k>=1){trav=null;heat=0;warpFx=0;planetNear=0;banner(node.n,'威胁等级 '+threat()+' · 敌军第 '+tierNow()+' 代',FAC[node.home||'x'].c,3)}}
+let planetNear=0;
+
+/* ================= 相机 ================= */
+let camBase=V(),camTarget=V(0,0,-3),camDist=100,started=false,camBlend=0;
+function resize(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,2)*CFG.renderScale*dynScale;
+renderer.setPixelRatio(pr);renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(pr);composer.setSize(w,h)}
+camera.aspect=w/h;camera.updateProjectionMatrix();cxCam.aspect=w/h;cxCam.updateProjectionMatrix();
+const tn=Math.tan(22.5*PI/180),th=CFG.camTilt*PI/180;camDist=Math.max(78,22/(tn*camera.aspect))*CFG.camDist;
+camBase.set(0,Math.sin(th)*camDist,Math.cos(th)*camDist).add(camTarget);pUni.uScale.value=h*pr/(2*tn);
+camera.position.copy(camBase);camera.lookAt(camTarget);camera.updateMatrixWorld();
+const gp=(nx,ny)=>{const v=V(nx,ny,.5).unproject(camera).sub(camera.position);const t=-camera.position.y/v.y;return v.multiplyScalar(t).add(camera.position)};
+boundX=Math.min(75,Math.abs(gp(1,-.15).x))-1.5;zTop=Math.max(-95,gp(0,.86).z);zBot=gp(0,-.62).z;
+Object.assign(sun.shadow.camera,{left:-boundX-8,right:boundX+8,top:-zTop+12,bottom:-zBot-18,far:220});sun.shadow.camera.updateProjectionMatrix()}
+function placeSky(){const th=CFG.camTilt*PI/180,a=th+28*PI/180,D_=2600;const n=planetNear;
+planet.scale.setScalar(D_*.66*(1+n*.3));planet.position.set(0,camBase.y-Math.sin(a)*D_,camBase.z-Math.cos(a)*D_);
+planet.rotation.set(.35,T*.004+1.2,.2);const b=th-18*PI/180;moon.scale.setScalar(52);moon.position.set(-1400*.27,camBase.y-Math.sin(b)*1400,camBase.z-Math.cos(b)*1400);moon.rotation.y=T*.01}
+function updateCamera(dt){camBlend=clamp(camBlend+(started?dt*.55:0),0,1);const e=camBlend*camBlend*(3-2*camBlend);
+const far=Math.max(1,1.05/camera.aspect);const intro=tmpP.set(Math.sin(T*.18)*6*far,19*far,P.z+(14+Math.cos(T*.18)*1.5)*far);camera.position.lerpVectors(intro,camBase,e);
+const look=V(P.x*.4*(1-e),lerp(-1,0,e),lerp(P.z+4.5*far,camTarget.z,e));camera.lookAt(look);
+if(shake>0){camera.position.x+=rand(-1,1)*shake*.8;camera.position.y+=rand(-1,1)*shake*.5;camera.position.z+=rand(-1,1)*shake*.8;shake=Math.max(0,shake-dt*3.2)}
+camera.fov=45+warpFx*24;camera.updateProjectionMatrix()}
+
+/* ================= 输入与自动巡航 ================= */
+let drag=null,lastInput=-9;const keys={};
+canvas.addEventListener('pointerdown',e=>{audioInit();if(codexOn){cxPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});return}if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};try{canvas.setPointerCapture(e.pointerId)}catch(_){}P.tx=P.x;P.tz=P.z});
+canvas.addEventListener('pointermove',e=>{if(codexOn){const p=cxPtr.get(e.pointerId);if(!p)return;if(cxPtr.size===1){cx.ry+=(e.clientX-p.x)*.01;cx.rx=clamp(cx.rx+(e.clientY-p.y)*.008,-1.4,1.4);cx.spin=false}else{const o=[...cxPtr].find(a=>a[0]!==e.pointerId)[1];const d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(d1>5)cx.zoom=clamp(cx.zoom*d0/d1,.4,2.5)}p.x=e.clientX;p.y=e.clientY;return}
+if(!drag||e.pointerId!==drag.id)return;const k=(2*boundX/innerWidth)*CFG.sens*(innerWidth>innerHeight?.8:1);P.tx=clamp(P.tx+(e.clientX-drag.x)*k,-boundX,boundX);P.tz=clamp(P.tz+(e.clientY-drag.y)*k*1.1,zTop*.8,zBot);drag.x=e.clientX;drag.y=e.clientY;lastInput=T});
+function pointerEnd(e){cxPtr.delete(e.pointerId);if(!drag||e.pointerId!==drag.id)return;if(e.type==='pointerup'&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<9&&performance.now()-drag.t<300){
+const v=V(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1,.5).unproject(camera).sub(camera.position);const p=v.multiplyScalar(-camera.position.y/v.y).add(camera.position);let best=null,bd=1e9;for(const u of units){const d=Math.hypot(u.x-p.x,u.z-p.z)-u.rad;if(d<4&&d<bd){bd=d;best=u}}manualT=best}drag=null}
+canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointercancel',pointerEnd);
+canvas.addEventListener('wheel',e=>{if(codexOn)cx.zoom=clamp(cx.zoom*(1+e.deltaY*.001),.4,2.5)},{passive:true});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();useSkill(0)}if(e.code==='KeyQ')useSkill(1);if(e.code==='KeyE')useSkill(2);if(e.code==='Escape'){closeModal();closeCodex()}});
+addEventListener('keyup',e=>keys[e.code]=false);
+function updatePlayer(dt){if(P.dead>0){P.dead-=dt;if(P.dead<=0)revive();return}
+P.inv=Math.max(0,P.inv-dt);
+let kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+if(kx||kz){P.tx=P.x+kx*5*CFG.sens;P.tz=P.z+kz*5*CFG.sens;lastInput=T}
+else if(CFG.autoPilot&&!drag&&T-lastInput>1){const hx=Math.sin(T*.33)*boundX*.45,hz=zBot*.35+Math.sin(T*.51)*7;let fx=(hx-P.x)*.25,fz=(hz-P.z)*.3;
+for(const s of shots){const dx=P.x-s.x,dz=P.z-s.z,d2=dx*dx+dz*dz;if(d2<90){const w=16/(d2+4);fx+=dx*w;fz+=dz*w}}
+for(const u of units){if(u.T.drone&&Math.abs(u.x-P.x)>12)continue;const dx=P.x-u.x,dz=P.z-u.z,d=Math.hypot(dx,dz)||1,near=d-u.rad;if(near<11){const w=(11-near)/11*(u.T.drone?.7:5);fx+=dx/d*w;fz+=dz/d*w}}
+let n=0;for(const o of debris){if(!o.salv||o.age<.5)continue;const dx=o.p.x-P.x,dz=o.p.z-P.z,d=Math.hypot(dx,dz);if(d<30&&d>1){fx+=dx/d*.8;fz+=dz/d*.8;if(++n>6)break}}
+const l=Math.hypot(fx,fz);if(l>8){fx*=8/l;fz*=8/l}P.tx=P.x+fx;P.tz=P.z+fz}
+P.tx=clamp(P.tx,-boundX,boundX);P.tz=clamp(P.tz,zTop*.8,zBot);const ox=P.x,oz=P.z,k=Math.min(1,dt*13);P.x+=(P.tx-P.x)*k;P.z+=(P.tz-P.z)*k;
+P.roll+=(clamp(-(P.x-ox)/Math.max(dt,.001)*.016,-.55,.55)*-1-P.roll)*Math.min(1,dt*7);P.pitch+=(clamp((P.z-oz)/Math.max(dt,.001)*.006,-.2,.2)-P.pitch)*Math.min(1,dt*6);P.y=Math.sin(T*1.7)*.25;
+/* 独眼追踪 */
+let ex=0,ez=0;if(aimT){const dx=aimT.x-P.x,dz=aimT.z-P.z,l=Math.hypot(dx,dz)||1;ex=-dx/l*.2;ez=-dz/l*.2}eyeOff.x+=(ex-eyeOff.x)*dt*8;eyeOff.z+=(ez-eyeOff.z)*dt*8;
+/* 自愈与装甲再生 */
+P.core=Math.min(P.coreMax,P.core+P.coreMax*(.006+S.h.regen*.003)*dt);P.regrowT-=dt;
+if(P.regrowT<=0){P.regrowT=1/(1.1+S.h.regen*.6);const ps=P.bp.parts;let bi=-1,bl=99;for(let i=0;i<ps.length;i++)if(ps[i].hpK&&P.hp[i]<P.max[i]*.5&&ps[i].l<bl){bl=ps[i].l;bi=i}if(bi>=0){if(P.hp[bi]<=0)P.grow[bi]=0;P.hp[bi]=P.max[bi]}}
+if(P.core<P.coreMax*.4&&Math.random()<dt*14){fxSmoke.emit(P.x+rand(-2,2),.5,P.z+rand(-1,2),0,0,8,1,.6,2.6,.04,.035,.035,.7,.3);fxGlow.emit(P.x+rand(-2,2),.5,P.z+rand(-2,2),rand(-5,5),rand(-2,5),rand(-5,8),.25,.5,.1,4,2,.5,1)}}
+
+/* ================= 技能 ================= */
+const SKILLS=[{n:'万箭齐发',ic:'missile',cd:16},{n:'奇点坍缩',ic:'vortex',cd:22},{n:'蜕壳爆发',ic:'burst',cd:30}];
+const scd=[0,0,0];let salvo=0,salvoAcc=0;
+function useSkill(i){if(!started||scd[i]>0||P.dead>0||trav||codexOn||modalOn)return;scd[i]=SKILLS[i].cd;buzz(40);
+if(i===0){salvo=200+Math.min(300,lv('missile')*12);snd('missile');banner('万箭齐发','',"#ffb050",1.2)}
+else if(i===1){spawnHole(7+lv('sing')*.3,110*(1+threat()*.1)*CFG.playerDmg);banner('奇点坍缩','','#b48cff',1.2)}
+else{const n=P.grafts.length,dmg=(150+n*9)*(1+threat()*.08)*CFG.playerDmg;for(const g of P.grafts){worldM.multiplyMatrices(playerMatrix(),g.m);const e=worldM.elements,dx=e[12]-P.x,dz=e[14]-P.z,l=Math.hypot(dx,dz)||1,v=rand(35,60);addDebris(g.k,worldM,g.c,dx/l*v,rand(-4,8),dz/l*v,false,'p')}
+P.grafts=[];P.inv=Math.max(P.inv,3);shots.length=0;for(const u of units.slice()){const d=Math.hypot(u.x-P.x,u.z-P.z);if(d<42){const hx=u.x+(P.x-u.x)/(d||1)*u.rad*.7,hz=u.z+(P.z-u.z)/(d||1)*u.rad*.7;if(u.T.drone)hitUnit(u,u.x,u.z,9999,'p');else{for(let k=0;k<6;k++)hitUnit(u,hx+rand(-3,3),hz+rand(-3,3),dmg/3,'p')}}}
+wave(P.x,0,P.z,45,[.6,3,2.5],.8);wave(P.x,1,P.z,28,[3,2,1],.6);whiteFlash(.55);addShake(1.6);snd('boom',5);
+for(let k=0;k<P.hp.length;k++)if(P.max[k]){if(P.hp[k]<=0)P.grow[k]=-rand(.8);P.hp[k]=P.max[k]}}}
+function updateSkills(dt){for(let i=0;i<3;i++)scd[i]=Math.max(0,scd[i]-dt);
+if(salvo>0&&P.dead<=0){salvoAcc+=dt*190;while(salvoAcc>=1&&salvo>0){salvoAcc--;salvo--;const a=salvo*2.4;addMissile(P.x+Math.cos(a)*2,1,P.z+Math.sin(a)*2,Math.cos(a)*30,rand(2,18),Math.sin(a)*30,(14+lv('missile')*2)*CFG.playerDmg)}if(salvo%6===0)snd('missile')}
+if(CFG.autoSkill&&!trav){let near=0;for(const u of units)if(Math.hypot(u.x-P.x,u.z-P.z)<22)near++;if(scd[0]<=0&&(units.length>70||boss))useSkill(0);if(scd[1]<=0&&droneCount>90)useSkill(1);if(scd[2]<=0&&(near>35||P.core<P.coreMax*.35))useSkill(2)}}
+
+/* ================= 改装舱 ================= */
+const HULL={core:{n:'核心强化',d:'提升核心耐久上限 25%。',base:[60,40,20],max:20},plate:{n:'甲片硬化',d:'所有甲片耐久 +30%。',base:[80,30,30],max:20},
+layer:{n:'增生甲层',d:'长出一整层新的多面体甲壳（外形改变）。',base:[260,180,140],max:3},magnet:{n:'噬铁磁场',d:'扩大残骸吸取范围。',base:[40,25,25],max:10},
+regen:{n:'纳构再生',d:'甲片与核心恢复更快。',base:[50,60,30],max:12},graft:{n:'嫁接接口',d:'可焊上身的敌方装甲 +12 片。',base:[70,50,50],max:10}};
+const RK=['m','c','x'],RC={m:['metal','#ffab55'],c:['chitin','#b8e25c'],x:['crystal','#93d4ff']};
+function costOf(base,l,g=1.38){return base.map(b=>Math.round(b*Math.pow(g,l)))}
+const afford=c=>c.every((v,i)=>S.res[RK[i]]>=v);
+function pay(c){c.forEach((v,i)=>S.res[RK[i]]-=v)}
+const costHTML=c=>c.map((v,i)=>`<span style="color:${S.res[RK[i]]>=v?RC[RK[i]][1]:'#777'};display:inline-flex;gap:2px;align-items:center">${icon(RC[RK[i]][0],11)}${v}</span>`).join(' ');
+const wCost=k=>costOf(WEAPONS[k].base,lv(k));const hCost=k=>costOf(HULL[k].base,S.h[k],k==='layer'?2.3:1.45);
+const fCost=()=>costOf([220,180,180],Object.keys(S.fu).length,1.5);
+function buyW(k){const c=wCost(k);if(lv(k)>=40||!afford(c))return false;pay(c);S.w[k]++;snd('up');save();return true}
+function buyH(k){const c=hCost(k);if(S.h[k]>=HULL[k].max||!afford(c))return false;pay(c);S.h[k]++;if(k==='layer'||k==='plate'||k==='core'){buildPlayer();if(k==='layer'){for(let i=0;i<P.grow.length;i++)P.grow[i]=-rand(.8)}}snd('up');save();return true}
+function buyF(k){const f=FUSIONS[k],c=fCost();if(S.fu[k]!==undefined){S.fu[k]=S.fu[k]?0:1;save();return}if(lv(f.a)<4||lv(f.b)<4||!afford(c))return;pay(c);S.fu[k]=1;snd('up');banner('武装融合',f.n,'#5ee6d2');save()}
+function autoForge(){const opts=[];for(const k in WEAPONS)if(lv(k)<40)opts.push([wCost(k),()=>buyW(k),lv(k)?1:.7]);for(const k in HULL)if(S.h[k]<HULL[k].max)opts.push([hCost(k),()=>buyH(k),1.25]);
+for(const k in FUSIONS)if(S.fu[k]===undefined&&lv(FUSIONS[k].a)>=4&&lv(FUSIONS[k].b)>=4)opts.push([fCost(),()=>buyF(k),.3]);
+const ok=opts.filter(o=>afford(o[0])).sort((a,b)=>a[0].reduce((x,y)=>x+y)*a[2]-b[0].reduce((x,y)=>x+y)*b[2]);if(ok[0])ok[0][1]()}
+
+/* ================= 面板 ================= */
+let modalOn=null,mtab=0;
+function openModal(kind){closeCodex();modalOn=kind;mtab=0;$('modal').classList.add('on');renderModal()}
+function closeModal(){if(!modalOn)return;modalOn=null;$('modal').classList.remove('on');save()}
+function card(title,desc,btn,dis,fn,extra=''){const d=document.createElement('div');d.className='card';d.innerHTML=`${extra}<div class="i"><h4 class="zh">${title}</h4><p>${desc}</p></div>`;const b=document.createElement('button');b.className='btn';b.innerHTML=btn;b.disabled=dis;b.onclick=fn;d.appendChild(b);$('mbody').appendChild(d);return b}
+function tabs(list){const t=$('mtabs');t.innerHTML='';list.forEach((n,i)=>{const b=document.createElement('button');b.className='btn zh'+(i===mtab?' act':'');b.textContent=n;b.onclick=()=>{mtab=i;$('mbody').scrollTop=0;renderModal()};t.appendChild(b)})}
+function renderModal(){const body=$('mbody'),top=body.scrollTop;body.innerHTML='';
+if(modalOn==='forge'){$('mtitle').textContent='改装舱';tabs(['武器','融合','躯体']);
+body.insertAdjacentHTML('beforeend',`<div class="res" style="margin:0 0 10px">${RK.map(k=>`<span style="color:${RC[k][1]}">${icon(RC[k][0],15)}${Math.floor(S.res[k])}</span>`).join('')}<span style="color:#8d8a80;font-size:11px">残铁←律令 / 甲壳←蚀潮 / 晶髓←棱族</span></div>`);
+if(mtab===0)for(const k in WEAPONS){const w=WEAPONS[k],c=wCost(k);card(`${w.n} <small style="color:#5ee6d2">${lv(k)?'Lv.'+lv(k):'未装载'}</small>`,w.d,(lv(k)?'升级':'装载')+'<br>'+costHTML(c),!afford(c)||lv(k)>=40,()=>{buyW(k);renderModal()},icon(w.ic,30,'#ffab55'))}
+else if(mtab===1)for(const k in FUSIONS){const f=FUSIONS[k],own=S.fu[k]!==undefined,ready=lv(f.a)>=4&&lv(f.b)>=4,c=fCost();card(f.n,`${f.d}<br>需要：${WEAPONS[f.a].n} Lv4（${lv(f.a)}） + ${WEAPONS[f.b].n} Lv4（${lv(f.b)}）`,own?(S.fu[k]?'已启用<br>点击停用':'已停用<br>点击启用'):'融合<br>'+costHTML(c),!own&&(!ready||!afford(c)),()=>{buyF(k);renderModal()},icon(WEAPONS[f.a].ic,28,'#5ee6d2'))}
+else for(const k in HULL){const h=HULL[k],c=hCost(k),max=S.h[k]>=h.max;card(`${h.n} <small style="color:#5ee6d2">${S.h[k]}/${h.max}</small>`,h.d,max?'已满':'强化<br>'+costHTML(c),max||!afford(c),()=>{buyH(k);renderModal()},icon('forge',28,'#93d4ff'))}}
+else if(modalOn==='map'){$('mtitle').textContent='战区星图';tabs(['星图']);
+const col={terra:['#8ac6ff','#12406a'],forge:['#ffb26a','#3a241a'],hive:['#e06a9a','#2e0c1e'],crystal:['#bff6ff','#24506e'],gas:['#e8cc98','#5a3c24']};
+let s=`<svg viewBox="0 0 100 94" style="width:100%;max-height:56vh;background:radial-gradient(circle at 50% 45%,#122030,#05080c 75%);border:1px solid var(--line)"><defs>${Object.entries(col).map(([k,c])=>`<radialGradient id="g_${k}" cx=".3" cy=".28" r=".8"><stop offset="0" stop-color="${c[0]}"/><stop offset=".65" stop-color="${c[1]}"/><stop offset="1" stop-color="#020305"/></radialGradient>`).join('')}</defs>`;
+for(const[a,b]of LINKS){const p=NODES.find(n=>n.id===a),q=NODES.find(n=>n.id===b);s+=`<path d="M${p.x} ${p.y}L${q.x} ${q.y}" stroke="#e9e2d2" stroke-opacity=".22" stroke-width=".35" stroke-dasharray="1.2 1.2"/>`}
+for(const n of NODES){const st=ns(n.id),r=n.mode==='orbit'?5.6:n.mode==='belt'?5:4,cur=n===node,C_=2*PI*(r+1.6);
+s+=`<g data-n="${n.id}" style="cursor:pointer"><circle cx="${n.x}" cy="${n.y}" r="${r}" fill="url(#g_${n.planet})"/>${n.mode==='surface'?`<path d="M${n.x-2.4} ${n.y+1}l1.6-2.6 1 1.4 1-2 1.6 3.2z" fill="#05080c" opacity=".6"/>`:n.mode==='orbit'?`<ellipse cx="${n.x}" cy="${n.y}" rx="${r+2.6}" ry="1.8" fill="none" stroke="#e9e2d2" stroke-opacity=".5" stroke-width=".3"/>`:`<path d="M${n.x-7} ${n.y+2}l1.5-1.5 1 2zM${n.x+6} ${n.y-3}l2 1-2 1.4z" fill="#9a8a76"/>`}
+<circle cx="${n.x}" cy="${n.y}" r="${r+1.6}" fill="none" stroke="#b8e25c" stroke-width=".7" stroke-dasharray="${C_*st.ctrl/100} ${C_}" transform="rotate(-90 ${n.x} ${n.y})"/>${cur?`<circle cx="${n.x}" cy="${n.y}" r="${r+3.2}" fill="none" stroke="#5ee6d2" stroke-width=".5" stroke-dasharray="2 2"/>`:''}
+<text x="${n.x}" y="${n.y+r+5}" text-anchor="middle" font-size="3.1" fill="${cur?'#5ee6d2':'#e9e2d2'}">${n.n}${st.lib?' ×'+st.lib:''}</text></g>`}
+body.insertAdjacentHTML('beforeend',s+'</svg><p style="font-size:11px;color:#8d8a80;margin:6px 0">点击星球迁移。同一行星的轨道与地表之间会经历真实的大气层突入。</p>');
+body.querySelectorAll('g[data-n]').forEach(g=>g.addEventListener('click',()=>{const id=g.dataset.n;if(id!==node.id){closeModal();travel(id)}}));
+for(const n of NODES){const st=ns(n.id);card(n.n,`${n.home?FAC[n.home].n+' 占领的家园世界':'三方争夺区'} · 肃清进度 ${Math.floor(st.ctrl)}% · 已解放 ${st.lib} 次`,n===node?'当前位置':n.planet===node.planet?'穿越大气层':'跃迁',n===node,()=>{closeModal();travel(n.id)},icon(n.mode==='surface'?'crystal':'map',24,n.home?FAC[n.home].c:'#e9e2d2'))}}
+else{$('mtitle').textContent='设置';tabs(['画质','节奏','操控','镜头与声音','存档']);
+const R_=(k,n,a,b,s=.05)=>[k,n,'r',a,b,s],Ck=(k,n)=>[k,n,'c'],Se=(k,n,o)=>[k,n,'s',o];
+const G=[[Se('quality','画质预设',['低','中','高','极致']),R_('renderScale','渲染分辨率',.5,1.5),Ck('autoQuality','帧率过低时自动降分辨率'),Ck('msaa','多重采样抗锯齿'),Ck('shadows','实时阴影'),R_('bloom','辉光强度',0,2),R_('bloomR','辉光扩散',0,1),R_('bloomT','辉光阈值',.3,1.5),R_('exposure','曝光',.5,1.8),R_('grain','胶片颗粒',0,1),R_('vignette','暗角',0,1),R_('aberr','镜头色散',0,1.5),R_('particles','粒子密度',.2,2,.1),R_('debrisMax','残骸数量上限',100,2500,50),R_('debrisLife','残骸停留秒数',1,14,.5),Se('planetRes','行星纹理精度',['1024','2048','4096']),Ck('clouds','云层'),Se('fpsCap','帧率上限',['无限','60','30'])],
+[R_('pace','游戏节奏',.5,2),R_('density','敌军数量',.3,3,.1),R_('swarmCap','虫潮同屏上限',80,900,10),R_('enemyHp','敌军耐久',.3,3,.1),R_('enemyDmg','敌军伤害',0,3,.1),R_('playerDmg','我方伤害',.5,4,.1),R_('growth','敌军进化速度',.2,3,.1),R_('tide','潮汐间隔（秒）',15,120,5),Ck('war','三族内斗'),Ck('alliance','敌军结盟事件'),Ck('story','剧情通讯')],
+[R_('sens','拖动灵敏度',.5,3,.1),Ck('autoPilot','自动巡航'),Ck('autoAim','自动选敌'),Se('priority','选敌偏好',['最近','最大','最弱']),Ck('autoSkill','自动释放技能'),Ck('autoForge','自动改装（自动花素材）'),Ck('autoTravel','战区肃清后自动迁移'),Ck('vibrate','震动反馈')],
+[R_('camDist','镜头距离',.65,1.5),R_('camTilt','俯视角度',44,76,1),R_('shake','屏幕震动',0,2,.1),Ck('reduceFlash','减弱闪光'),R_('uiScale','界面缩放',.8,1.3),R_('sfx','音效音量',0,1),R_('music','配乐音量',0,1),Ck('showFps','显示性能信息')],[]];
+for(const[k,n,type,a,b,s]of G[mtab]){const d=document.createElement('div');d.className='set';d.innerHTML=`<label>${n}</label>`;let el;
+if(type==='r'){el=document.createElement('input');el.type='range';el.min=a;el.max=b;el.step=s;el.value=CFG[k];const o=document.createElement('output');o.textContent=+(+CFG[k]).toFixed(2);el.oninput=()=>{CFG[k]=+el.value;o.textContent=+(+el.value).toFixed(2)};el.onchange=()=>applyCfg(k);d.append(el,o)}
+else if(type==='c'){el=document.createElement('input');el.type='checkbox';el.checked=!!CFG[k];el.onchange=()=>{CFG[k]=el.checked;applyCfg(k)};d.append(el)}
+else{el=document.createElement('select');el.innerHTML=a.map(o=>`<option${o===CFG[k]?' selected':''}>${o}</option>`).join('');el.onchange=()=>{CFG[k]=el.value;if(k==='quality'){Object.assign(CFG,PRESET[el.value]);dynScale=1;applyCfg('all');renderModal()}else applyCfg(k)};d.append(el)}
+body.appendChild(d)}
+if(mtab===4){body.insertAdjacentHTML('beforeend',`<p style="font-size:12px;color:#8d8a80;line-height:1.8">进度自动保存在本机浏览器。累计击毁 ${S.kills} · 重构 ${S.deaths} 次 · 解放战区 ${totalLib()} 次</p><textarea id="io" placeholder="导出的存档会出现在这里；粘贴存档后点导入"></textarea>`);
+const act=(n,fn)=>{const d=document.createElement('div');d.className='set';d.innerHTML=`<label>${n}</label>`;const b=document.createElement('button');b.className='btn';b.textContent='执行';b.onclick=()=>fn(b);d.appendChild(b);body.appendChild(d)};
+act('导出存档',()=>{save();$('io').value=JSON.stringify(S)});
+act('导入存档',()=>{try{const d=merge(JSON.parse($('io').value));localStorage.setItem(SAVE_KEY,JSON.stringify(d));noSave=true;location.reload()}catch(e){$('io').value='存档格式无法识别'}});
+act('清除存档（连点两次）',b=>{if(b.dataset.sure){noSave=true;try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()}else{b.dataset.sure=1;b.textContent='确认清除'}});
+act('恢复默认设置',()=>{Object.assign(CFG,DEF);applyCfg('all');renderModal()})}}
+body.scrollTop=top}
+function applyCfg(k){if(k==='msaa'||k==='all')makeComposer();
+bloomPass.strength=CFG.bloom;bloomPass.radius=CFG.bloomR;bloomPass.threshold=CFG.bloomT;bloomPass.enabled=CFG.bloom>0;renderer.toneMappingExposure=CFG.exposure;gradePass.uniforms.uG.value=CFG.grain;gradePass.uniforms.uV.value=CFG.vignette;gradePass.uniforms.uA.value=CFG.aberr;
+sun.castShadow=CFG.shadows;applyVol();document.documentElement.style.setProperty('--ui',CFG.uiScale);
+if(['renderScale','camDist','camTilt','all'].includes(k)){dynScale=1;resize()}
+if(k==='planetRes'||k==='clouds'||k==='all'){if(planet)setEnvironment(node.mode,node.planet)}
+syncMenu();save()}
+
+/* ================= 3D 图鉴 ================= */
+let codexOn=false;const cxPtr=new Map();
+const cxScene=new THREE.Scene(),cxCam=new THREE.PerspectiveCamera(38,1,.5,500),cxGroup=new THREE.Group();cxScene.add(cxGroup);
+{const k=new THREE.DirectionalLight(0xfff0e0,3.6);k.position.set(-6,10,7);const r=new THREE.DirectionalLight(0x70b0ff,3);r.position.set(8,3,-9);cxScene.add(k,r,new THREE.HemisphereLight(0x8090b0,0x201510,.6));
+const g=new THREE.GridHelper(80,40,0x2a3a44,0x141c22);g.position.y=-7;cxScene.add(g)}
+const cx={id:'player',tier:1,peel:0,ex:0,exT:0,ry:.6,rx:.5,zoom:1,spin:true,meshes:[],rad:5,maxL:1};
+const cxMats={};
+function cxMat(key,c){const id=key+c.map(v=>v.toFixed(2)).join();let m=cxMats[id];if(!m){const base=MAT[key];m=base.clone();m.color.setRGB(c[0],c[1],c[2]);if(key==='crystal'||key==='flesh'){m.onBeforeCompile=base.onBeforeCompile;m.customProgramCacheKey=base.customProgramCacheKey}cxMats[id]=m}return m}
+const CX_IDS=['player','m0','m1','m2','m3','mh','mS','b0','b1','b2','b3','bh','bS','x0','x1','x2','x3','xh','xS'];
+const unlocked=id=>id==='player'||S.codex[id];
+function cxBuild(){cxGroup.clear();cx.meshes=[];const isP=cx.id==='player',bp=isP?P.bp:getBP(cx.id,cx.tier,cx.variant||0);
+let r=0,ml=0;for(const p of bp.parts){const[g,m]=p.k.split(':');const mesh=new THREE.Mesh(GEO[g],cxMat(m,p.c));mesh.matrixAutoUpdate=false;cxGroup.add(mesh);cx.meshes.push({mesh,p});if(p.anim!=='tail')r=Math.max(r,p.p.length()+Math.max(p.s.x,p.s.z));ml=Math.max(ml,p.l)}
+cx.rad=r||4;cx.maxL=ml;
+const T_=TYPES[cx.id],head=$('cxHead');
+head.innerHTML=isP?`<h3 class="zh">噬甲体 · 缄瞳</h3><p>不知来历的高智能机器。戈德堡多面体甲壳层层包裹着一只独眼，三根弯颚负责开火，五条神经尾索拖在身后。被打掉的甲片会再生；吞下的敌甲会焊在壳外。<br>甲片 ${bp.parts.filter(p=>p.hpK).length} · 嫁接 ${P.grafts.length} · 重构 ${S.deaths} 次</p>`
+:`<h3 class="zh" style="color:${FAC[T_.f].c}">${T_.n}</h3><p>${T_.d}<br>${FAC[T_.f].n} · 第 ${cx.tier} 代 · 零件 ${bp.parts.length} · 可击碎装甲 ${bp.parts.filter(p=>p.hpK).length} 片 · 基础耐久 ${T_.hp}${cx.peel?' · 已剥去 '+cx.peel+' 层':''}</p>`;
+const tools=$('cxTools');tools.innerHTML='';const add=(n,fn,act)=>{const b=document.createElement('button');b.className='btn'+(act?' act':'');b.textContent=n;b.onclick=fn;tools.appendChild(b)};
+if(!isP){add('上一代',()=>{cx.tier=Math.max(1,cx.tier-1);cxBuild()});add('下一代',()=>{cx.tier=Math.min(5,cx.tier+1);cxBuild()});if(T_.hyb)add('重新拼装',()=>{cx.variant=((cx.variant||0)+1)%8;cxBuild()})}
+add('剥甲',()=>{cx.peel=cx.peel>=cx.maxL?0:cx.peel+1;cxBuild()},cx.peel>0);add('爆解',()=>{cx.exT=cx.exT?0:1;cxBuild()},cx.exT>0);add('自转',()=>{cx.spin=!cx.spin;cxBuild()},cx.spin)}
+function cxListBuild(){const l=$('cxList');const sl=l.scrollLeft;l.innerHTML='';for(const id of CX_IDS){const b=document.createElement('button'),ok=unlocked(id);b.className='btn zh'+(id===cx.id?' act':'');b.textContent=ok?(id==='player'?'缄瞳':TYPES[id].n.split(' · ').pop()):'未遭遇';b.disabled=!ok;b.style.opacity=ok?1:.35;if(ok&&id!=='player')b.style.borderColor=FAC[TYPES[id].f].c+'66';b.onclick=()=>{cx.id=id;cx.peel=0;cx.zoom=1;cx.variant=0;cxListBuild();cxBuild()};l.appendChild(b)}l.scrollLeft=sl}
+function openCodex(){closeModal();codexOn=true;cxScene.environment=scene.environment;cxScene.background=new THREE.Color(0x070a0f);$('codex').classList.add('on');$('hud').style.display='none';renderPass.scene=cxScene;renderPass.camera=cxCam;cxListBuild();cxBuild()}
+function closeCodex(){if(!codexOn)return;codexOn=false;cxPtr.clear();$('codex').classList.remove('on');$('hud').style.display='';renderPass.scene=scene;renderPass.camera=camera}
+function cxUpdate(dt){if(cx.spin)cx.ry+=dt*.45;cx.ex+=(cx.exT-cx.ex)*Math.min(1,dt*5);
+const a=innerWidth/innerHeight,d=cx.rad*3.3*Math.max(1,.8/a)*cx.zoom;cxCam.position.set(0,Math.sin(cx.rx)*d,Math.cos(cx.rx)*d);cxCam.lookAt(0,0,0);cxGroup.rotation.y=cx.ry;cxGroup.position.y=.4;
+for(const{mesh,p}of cx.meshes){mesh.visible=!(p.hpK&&p.l>cx.maxL-cx.peel);const m=localMatrix(p,T,0);mesh.matrix.copy(m);const e=mesh.matrix.elements,k=cx.ex*(.35+p.l*.28);e[12]*=1+k;e[13]*=1+k;e[14]*=1+k}}
+
+/* ================= HUD ================= */
+function buildUI(){$('mclose').innerHTML=$('cxClose').innerHTML=icon('close',18);$('mclose').onclick=closeModal;$('cxClose').onclick=closeCodex;
+SKILLS.forEach((s,i)=>{const b=document.createElement('button');b.className='btn skill zh';b.innerHTML=`<div class="cd"></div>${icon(s.ic,24,'#ffab55')}<span>${s.n}</span>`;b.onclick=()=>useSkill(i);$('skills').appendChild(b)});
+[['map','星图',()=>openModal('map')],['forge','改装',()=>openModal('forge')],['book','图鉴',openCodex],['pilot','巡航',()=>{CFG.autoPilot=!CFG.autoPilot;syncMenu();save()},'autoPilot'],['target','选敌',()=>{CFG.autoAim=!CFG.autoAim;manualT=null;syncMenu();save()},'autoAim'],['gear','设置',()=>openModal('set')]].forEach(([ic,n,fn,key])=>{const b=document.createElement('button');b.className='btn zh';b.innerHTML=icon(ic,20)+'<span>'+n+'</span>';b.onclick=()=>{audioInit();fn()};if(key)b.dataset.k=key;$('menu').appendChild(b)});syncMenu()}
+function syncMenu(){document.querySelectorAll('#menu [data-k]').forEach(b=>b.classList.toggle('act',!!CFG[b.dataset.k]))}
+let hudT=0,forgeT=0,saveT=0;
+const fmt=n=>n>=10000?(n/1000).toFixed(1)+'k':Math.floor(n);
+function hud(dt){hudT-=dt;const sk=$('skills').children;for(let i=0;i<3;i++)sk[i].firstChild.style.height=(scd[i]/SKILLS[i].cd*100)+'%';
+if(hudT>0)return;hudT=.15;const[ar,av]=armorRatio();
+$('hpB').style.width=(P.core/P.coreMax*100)+'%';$('hpT').textContent=fmt(P.core);$('arB').style.width=(ar*100)+'%';$('arT').textContent=fmt(av)+(P.grafts.length?' · 嫁接'+P.grafts.length:'');
+$('res').innerHTML=RK.map(k=>`<span style="color:${RC[k][1]}">${icon(RC[k][0],13)}${fmt(S.res[k])}</span>`).join('');
+$('node').textContent=node.n;$('thr').textContent='威胁 '+threat()+' · '+tierNow()+'代';$('ctT').textContent=boss?'主力交战':Math.floor(ns().ctrl)+'%';$('ctB').style.width=(boss?100:ns().ctrl)+'%';$('killT').textContent=S.kills.toLocaleString();
+const bs=$('boss');if(boss&&!boss.dead){bs.style.display='block';$('bossN').textContent=boss.T.n+(boss.armor?' · 装甲 '+boss.armor+'/'+boss.armorMax:' · 核心裸露');$('bossB').style.width=Math.max(0,boss.core/boss.coreMax*100)+'%'}else bs.style.display='none';
+$('fps').textContent=CFG.showFps?`帧率 ${Math.round(fpsAvg)}\n单位 ${units.length}  导弹 ${missiles.length}\n残骸 ${debris.length}  分辨率 ${(CFG.renderScale*dynScale).toFixed(2)}`:''}
+
+/* ================= 主循环 ================= */
+let frame=0,last=0,fpsAvg=60,slowFr=0,fastFr=0;
+function update(dt){const sim=dt*Math.sqrt(CFG.pace)*(slowT>0?.35:1);slowT=Math.max(0,slowT-dt);T+=sim;
+if(envMode==='surface'){scroll+=13*sim;terrUni.uScroll.value=cloudUni.uScroll.value=scroll;updateDecor()}else if(envMode==='belt')updateBelt(sim);else updateOrbital(sim);
+terrUni.uT.value=T;cloudUni.uT.value=T*.6;planet.userData.u.uT.value=moon.userData.u.uT.value=T;
+/* 航行尘埃 */
+if(Math.random()<.5){const s=envMode==='surface';fxGlow.emit(rand(-boundX*1.4,boundX*1.4),s?rand(-10,4):rand(-30,8),zTop-15,0,0,rand(18,34),3.5,s?.16:.22,.12,.5,.6,.8,.5,0)}
+if(started){buildGrid();findCands();updatePlayer(sim);if(!trav){director(sim);updateSkills(sim);updateWeapons(sim)}updatePortals(sim);updateUnits(sim);updateShots(sim)}
+updateDebris(sim);updateSparks(sim);fxGlow.update(sim);fxFire.update(sim);fxSmoke.update(sim)}
+function render(dt){if(codexOn){cxUpdate(dt);composer.render(dt);return}
+for(const p of poolList)p.n=0;
+drawPlayer(dt);for(const u of units)if(!u.dead)drawUnit(u);drawDebris();drawPortals();drawShots();drawWeapons();
+if(manualT&&!manualT.dead){const r=manualT.rad+1;for(let i=0;i<4;i++){const a=i*PI/2+T*2;streak(manualT.x+Math.cos(a)*r,0,manualT.z+Math.sin(a)*r,manualT.x+Math.cos(a+.6)*r,0,manualT.z+Math.sin(a+.6)*r,.2,4,1,.4)}}
+if(trav&&!modalOn)updateTravel(dt);
+for(const p of poolList)p.end();
+updateCamera(dt);placeSky();
+for(const l of flashLights)l.intensity*=Math.exp(-dt*9);
+flashA=Math.max(0,flashA-dt*2.4);hurtA=Math.max(0,hurtA-dt*1.6);$('flash').style.opacity=flashA*.75;
+const g=gradePass.uniforms;g.uT.value=(performance.now()%10000)/1000;g.uHeat.value=heat;g.uHurt.value=hurtA+(started&&P.core<P.coreMax*.25&&P.dead<=0?.18:0);g.uWarp.value=warpFx;
+composer.render(dt)}
+function loop(now){requestAnimationFrame(loop);const cap=CFG.fpsCap==='无限'?0:+CFG.fpsCap;if(cap&&now-last<1000/cap-2)return;
+const raw=(now-last)/1000||.016;last=now;const dt=Math.min(.05,raw);frame++;
+if(raw<.5)fpsAvg=lerp(fpsAvg,1/Math.max(raw,.001),.04);
+if(CFG.autoQuality&&started&&!modalOn&&!codexOn){const tgt=cap===30?24:40;if(fpsAvg<tgt){slowFr++;fastFr=0}else if(fpsAvg>(cap===30?28:55)){fastFr++;slowFr=0}else slowFr=fastFr=0;
+if(slowFr>150&&dynScale>.6){dynScale-=.1;slowFr=0;resize()}if(fastFr>600&&dynScale<1){dynScale=Math.min(1,dynScale+.1);fastFr=0;resize()}}
+if(!modalOn&&!codexOn){update(dt);uiTick(dt);if(CFG.autoForge&&started){forgeT-=dt;if(forgeT<=0){forgeT=1.5;autoForge()}}}
+if(started){hud(dt);saveT+=dt;if(saveT>6){saveT=0;save()}}
+render(dt)}
+addEventListener('resize',()=>resize());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();AC&&AC.suspend()}else{AC&&AC.resume();last=performance.now()}});
+addEventListener('pagehide',save);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();save();window.__err('图形上下文丢失，请刷新页面（可在设置里降低画质）。进度已保存。')});
+
+/* ================= 启动 ================= */
+function boot(){try{
+if(renderer.capabilities.maxTextureSize<4096&&CFG.planetRes==='4096')CFG.planetRes='2048';
+bakeSky();makeEnv();planet=makePlanet();moon=makePlanet();buildBelt();buildPlayer();P.core=P.coreMax;
+envMode=node.mode;buildUI();applyCfg('all');
+window.__booted=true;const go=$('go');go.disabled=false;go.textContent=S.kills?'继续苏醒':'启动核心';
+go.onclick=()=>{audioInit();if(AC)AC.resume();started=true;P.tx=P.x;P.tz=P.z;P.inv=3;D.t=.2;$('title').style.opacity=0;$('title').style.pointerEvents='none';setTimeout(()=>$('title').style.display='none',950);
+$('hud').style.opacity=1;if(!S.seen[node.id]){S.seen[node.id]=1;node.story.forEach(say)}banner(node.n,'拖动屏幕移动 · 自动开火 · 点按敌人锁定','#5ee6d2',3.5);
+if(envMode!=='surface')for(const[f,x]of[['m',-18],['b',0],['x',18]])openPortal(f,clamp(x,-boundX*.8,boundX*.8),zTop*.6,24,tierNow());
+else for(const f of['m','b','x'])openPortal(f,rand(-boundX*.7,boundX*.7),zTop*.6,24,tierNow())};
+$('hud').style.opacity=0;requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop)})}catch(e){window.__err('启动失败：'+e.message+'\n'+(e.stack||'').slice(0,400))}}
+setTimeout(boot,60);
+</script>
+</body>
+</html>
